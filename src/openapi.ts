@@ -5,7 +5,7 @@ export function openApiSpec(origin: string) {
       title: "LocalField",
       version: "1.0.0",
       description:
-        "Agent-friendly API for submitting approved jobs to a private ComfyUI GPU. Sign in with OAuth, as MCP clients do. Scripts on the PC itself may use a key.",
+        "Agent-friendly API for an invite-only creative studio. Sign in with OAuth, as MCP clients do.",
     },
     servers: [{ url: origin }],
     components: {

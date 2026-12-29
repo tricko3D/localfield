@@ -71,7 +71,7 @@ function App() {
     document.getElementById("main")?.focus({ preventScroll: true }); // so a screen reader starts at the new page
   }, [path]);
   if (isPending) return <p className="grid min-h-dvh place-items-center text-dim" role="status">Opening LocalField</p>;
-  if (!session) return <OneThing><h1 className="text-xl">{error instanceof ApiError && error.code !== "OFFLINE" ? "LocalField can't open" : "The PC isn't answering"}</h1><p className="mt-2 mb-4 text-dim">{error?.message}</p><Button tone="main" onClick={() => location.reload()}>Try again</Button></OneThing>;
+  if (!session) return <OneThing><h1 className="text-xl">{error instanceof ApiError && error.code !== "OFFLINE" ? "LocalField can't open" : "LocalField isn't answering"}</h1><p className="mt-2 mb-4 text-dim">{error?.message}</p><Button tone="main" onClick={() => location.reload()}>Try again</Button></OneThing>;
   return (
     <Switch>
       <Route path="/">{session.onPc ? <Redirect to="/studio" replace /> : <Landing session={session} />}</Route>

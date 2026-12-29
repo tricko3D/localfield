@@ -66,7 +66,7 @@ export async function handleMcp(request: Request, call: GateCall, baseUrl: strin
     { name: "localfield", version: "2.0.0" },
     {
       instructions:
-        "A creative studio on the owner's own GPU: pictures, edits, one-click apps, video, speech and 3D, all with local models. Creating tools return job ids at once; then call wait_for_results, which shows the pictures. Reuse a result as input with job:<job id>/<filename>. For anything with several steps (a short film, product ads, a repeating character, 3D, a game) call list_skills first and follow the matching skill.",
+        "An invite-only creative studio: pictures, edits, one-click apps, video, speech and 3D. Creating tools return job ids at once; then call wait_for_results, which shows the pictures. Reuse a result as input with job:<job id>/<filename>. For anything with several steps (a short film, product ads, a repeating character, 3D, a game) call list_skills first and follow the matching skill.",
     },
   );
 

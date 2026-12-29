@@ -10,7 +10,7 @@ metadata:
 
 # LocalField, CAD and Blender together
 
-The gate runs on a friend's graphics card and makes pictures, 3D models and speech. CAD and Blender run on the person's own computer and make or fix shapes exactly. Use each for what it is good at.
+The gate is LocalField. It makes pictures, 3D models and speech. CAD and Blender run on the person's own computer and make or fix shapes exactly. Use each for what it is good at.
 
 | What they want | Use |
 |---|---|

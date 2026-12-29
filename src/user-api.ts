@@ -12,7 +12,7 @@ import { evaluateMode } from "./schedule.ts";
 import type { createConfigStore } from "./state.ts";
 import { templateCatalog } from "./templates.ts";
 import type { EnvConfig, JobRecord, UserRecord } from "./types.ts";
-import { inspectImage } from "./images.ts";
+import { checkFrames, inspectImage } from "./images.ts";
 import { saveUpload } from "./uploads.ts";
 
 /** The person behind a request, whether they came through an AI app, a script or the website. */
@@ -28,7 +28,7 @@ const FINAL = ["completed", "failed", "rejected", "cancelled"];
 /** Cloudflare gives up on a reply after 100 seconds. */
 const MAX_WAIT_MS = 90_000;
 const TICKET_MS = 15 * 60_000;
-const MAX_TICKETS = 2000;
+const MAX_TICKETS_PER_USER = 500;
 
 type Ticket = { userId: string; expires: number } & ({ kind: "upload" } | { kind: "file"; jobId: string; filename: string });
 
@@ -37,7 +37,10 @@ export function createTickets() {
   const tickets = new Map<string, Ticket>();
   return {
     add(ticket: { userId: string } & ({ kind: "upload" } | { kind: "file"; jobId: string; filename: string })): string {
-      for (const [id, t] of tickets) if (t.expires < Date.now() || tickets.size >= MAX_TICKETS) tickets.delete(id);
+      for (const [id, t] of tickets) if (t.expires < Date.now()) tickets.delete(id);
+      // The oldest links make room, and only ever this person's own.
+      const own = [...tickets].filter(([, t]) => t.userId === ticket.userId);
+      for (const [id] of own.slice(0, Math.max(0, own.length - MAX_TICKETS_PER_USER + 1))) tickets.delete(id);
       const id = randomBytes(24).toString("base64url");
       tickets.set(id, { ...ticket, expires: Date.now() + TICKET_MS });
       return id;
@@ -65,6 +68,8 @@ export async function receiveUpload(c: Context, deps: Pick<UserApiDeps, "env" | 
   const max = deps.config.get().limits.maxInputImageBytes;
   if (Number(c.req.header("content-length") || 0) > max) throw new GateError("PAYLOAD_TOO_LARGE", `Image exceeds ${max} bytes`, 413);
   const bytes = Buffer.from(await c.req.arrayBuffer());
+  if (bytes.length > max) throw new GateError("PAYLOAD_TOO_LARGE", `Image exceeds ${max} bytes`, 413);
+  await checkFrames(bytes);
   return c.json(okBody({ image: saveUpload(deps.env.outputsDir, user.id, bytes, max) }), 201);
 }
 

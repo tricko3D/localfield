@@ -104,7 +104,7 @@ export function createApp(opts: {
     const user = (await login.appPerson(c.req.header("authorization"), origin))?.user ?? (pc ? keyUser(c, opts.db) : null);
     if (!user) {
       c.header("www-authenticate", login.challenge(origin));
-      throw new GateError("UNAUTHORIZED", "Connect this app again, or ask the owner for access", 401);
+      throw new GateError("UNAUTHORIZED", "LocalField is invite-only. Connect this app again to sign in.", 401);
     }
     return { user, owner: login.isOwner(user.id), viaApp: true };
   };
@@ -138,7 +138,7 @@ export function createApp(opts: {
   // The browser comes back from OpenRouter without the sign-in cookie. The one-time state,
   // which only the signed-in owner can start, stands in for it.
   app.get("/openrouter/callback", async (c) => {
-    if (!doorOf(c, login).pc) throw new GateError("FORBIDDEN", "Finish the sign-in on the PC itself", 403);
+    if (!doorOf(c, login).pc) throw new GateError("FORBIDDEN", "This isn't available here", 403);
     const { state = "", code = "" } = c.req.query();
     const result = await cloud.finishSignIn(state, code).then((back) => `${back}/admin/openrouter`, (err: Error) => `/admin/openrouter?problem=${encodeURIComponent(err.message)}`);
     return c.redirect(result);

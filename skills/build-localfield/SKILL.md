@@ -1,11 +1,11 @@
 ---
 name: build-localfield
-description: Set up a LocalField studio on someone's own PC, for them and their friends. Use when a person wants their own local studio for pictures, clips, speech and 3D, or asks to rebuild the one they were shown.
+description: Set up a LocalField studio on the person's own computer. Use when a person wants their own local studio for pictures, clips, speech and 3D, or asks to rebuild the one they were shown.
 metadata:
   title: "Build your own LocalField"
   group: "Set up"
-  about: "Your agent checks the PC, then sets up the whole studio with you and asks before each choice."
-  example: "Set up my own LocalField studio on this PC."
+  about: "Your agent checks your computer, then sets up the whole studio with you and asks before each choice."
+  example: "Set up my own LocalField studio on my computer."
 ---
 
 # Build a LocalField

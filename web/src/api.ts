@@ -40,7 +40,7 @@ export class ApiError extends Error {
 export async function api<T = any>(path: string, method = "GET", body?: unknown): Promise<T> {
   const raw = body instanceof Blob;
   const res = await fetch(path, { method, ...(body === undefined ? {} : { body: raw ? body : JSON.stringify(body), headers: raw ? {} : { "content-type": "application/json" } }) }).catch(() => {
-    throw new ApiError("OFFLINE", "The PC isn't answering. It may be asleep or offline.");
+    throw new ApiError("OFFLINE", "LocalField isn't answering. Check your connection, or try again in a few minutes.");
   });
   const reply = await res.json().catch(() => ({}));
   if (!res.ok || !reply.ok) throw new ApiError(reply.error?.code ?? "FAILED", reply.error?.message ?? `The request failed (${res.status}).`);

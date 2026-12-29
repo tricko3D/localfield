@@ -44,7 +44,7 @@ export function llmsTxt(origin: string): string {
   const skills = listSkills().map((s) => `- [${s.name}](${origin}/skills/${s.name}/SKILL.md): ${s.description}`);
   return `# LocalField
 
-> A creative studio on one person's own graphics card: pictures, edits, video, speech and 3D with open models in ComfyUI. Friends and their AI apps use it by invitation.
+> An invite-only creative studio: pictures, edits, video, speech and 3D. Without an invite, it isn't meant for you.
 
 ## Build your own
 
@@ -52,7 +52,7 @@ export function llmsTxt(origin: string): string {
 
 ## Use this one
 
-- MCP server: ${origin}/mcp (streamable HTTP, OAuth sign-in, needs an invitation from the owner)
+- MCP server: ${origin}/mcp (streamable HTTP, OAuth sign-in, invite-only)
 
 ## Skills
 
@@ -68,7 +68,7 @@ const personOf = (c: Context, login: Login): Promise<Person | null> => {
 /** Who is using the website, from their sign-in cookie. */
 export async function siteCaller(c: Context, login: Login): Promise<Caller> {
   const person = await personOf(c, login);
-  if (!person?.user) throw new GateError("UNAUTHORIZED", person ? "Ask the owner for access first" : "Sign in first", 401);
+  if (!person?.user) throw new GateError("UNAUTHORIZED", person ? "LocalField is invite-only, and this account has no invite" : "Sign in first", 401);
   return { user: person.user, owner: person.owner };
 }
 
@@ -111,7 +111,7 @@ export function createSiteApi(opts: {
 
   site.post("/password", async (c) => {
     requireSameOrigin(c);
-    if (!doorOf(c, login).pc) throw new GateError("FORBIDDEN", "Choose the password on the PC itself", 403);
+    if (!doorOf(c, login).pc) throw new GateError("FORBIDDEN", "This isn't available here", 403);
     await login.choosePassword((await body(c)).password);
     return c.json(okBody({ saved: true }), 201);
   });

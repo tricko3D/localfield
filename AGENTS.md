@@ -39,7 +39,7 @@ macOS and Linux are not tested. Voice needs Windows with WSL.
 
 If ComfyUI isn't answering, ask whether they already have it and where. If they don't, follow its official guide: https://docs.comfy.org/installation. Version 0.47.3 is the one tested, and older ones may lack nodes these workflows use.
 
-Leave it listening on `127.0.0.1`, which is its default. Start it, then run `npm run check` again.
+Leave it listening on `127.0.0.1`, which is its default. Copy `extras/localfield-guard` to ComfyUI's `custom_nodes` folder. It makes ComfyUI refuse requests that a website sends under its own name. Start ComfyUI, then run `npm run check` again.
 
 On Windows you can put the path of its start file in `.env` as `COMFYUI_PATH`, so that LocalField's launcher starts it too.
 

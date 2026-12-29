@@ -160,7 +160,7 @@ function Workbench({ tool, app, about, session }: { tool: string; app?: StudioAp
   const notes = (
     <>
       {asked && missing && <p id="missing" role="alert" className="flex items-center gap-2 text-sm font-medium text-warn"><CircleAlert aria-hidden className="size-4 shrink-0" />{missing}</p>}
-      {off && <p className="rounded-lg bg-accent-dim p-3 text-sm">This tool is switched off on the PC.{session.owner && <> Turn it on in the <Link href="/admin/templates" className="underline">dashboard</Link>.</>}</p>}
+      {off && <p className="rounded-lg bg-accent-dim p-3 text-sm">This tool is switched off.{session.owner && <> Turn it on in the <Link href="/admin/templates" className="underline">dashboard</Link>.</>}</p>}
       {cloudList.error && <p className="text-sm text-bad">The OpenRouter models couldn't load: {cloudList.error.message}</p>}
       {model && <p className="text-sm text-dim">Your prompt and pictures go to OpenRouter, and each result costs credit. <a href={`https://openrouter.ai/${model.id}`} target="_blank" rel="noreferrer" className="underline">See the price</a></p>}
       {!session.owner && GATE[session.gate] && <p className="text-sm text-dim">{GATE[session.gate]}</p>}
@@ -219,7 +219,7 @@ function Workbench({ tool, app, about, session }: { tool: string; app?: StudioAp
         <div className="border-t border-line p-3">{go}</div>
       </form>
       <Results>
-        <div className="panel grid place-items-center p-8 text-center"><div><h2 className="font-display text-3xl font-extrabold sm:text-4xl">{about.name}</h2><p className="mt-3 text-dim">Runs {about.model} on this PC. What you make shows up here.</p></div></div>
+        <div className="panel grid place-items-center p-8 text-center"><div><h2 className="font-display text-3xl font-extrabold sm:text-4xl">{about.name}</h2><p className="mt-3 text-dim">Uses {about.model}. What you make shows up here.</p></div></div>
       </Results>
     </div>
   );

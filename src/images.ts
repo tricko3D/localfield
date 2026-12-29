@@ -1,4 +1,8 @@
+import sharp from "sharp";
 import { GateError } from "./errors.ts";
+
+/** What all frames of one picture may add up to. A small animated file can otherwise unpack to many gigabytes. */
+const MAX_FRAME_PIXELS = 100_000_000;
 
 export interface ImageInfo {
   mime: string;
@@ -78,6 +82,35 @@ export function inspectImage(buf: Buffer): ImageInfo {
     throw new GateError("VALIDATION_ERROR", "Input image must be PNG, JPEG, GIF, or WebP", 400);
   }
   return info;
+}
+
+/** Animated PNGs say how many frames they have in a chunk before the picture data. */
+function pngFrames(buf: Buffer): number {
+  for (let at = 8; at + 12 <= buf.length; at += 12 + buf.readUInt32BE(at)) {
+    const chunk = buf.toString("latin1", at + 4, at + 8);
+    if (chunk === "acTL") return buf.readUInt32BE(at + 8);
+    if (chunk === "IDAT") break;
+  }
+  return 1;
+}
+
+/** Refuses pictures that would take far more memory than their file size suggests. */
+export async function checkFrames(buf: Buffer): Promise<void> {
+  const info = inspectImage(buf);
+  const meta = await sharp(buf).metadata().catch(() => {
+    throw new GateError("VALIDATION_ERROR", "This picture is damaged or can't be read", 400);
+  });
+  const frames = info.mime === "image/png" ? pngFrames(buf) : (meta.pages ?? 1);
+  if (Math.max(info.width * info.height, meta.width * meta.height) * frames > MAX_FRAME_PIXELS) {
+    throw new GateError("VALIDATION_ERROR", "This picture is too large, or has too many frames", 400);
+  }
+}
+
+/** The first frame as a plain PNG. ComfyUI only ever gets these, because it unpacks every frame of a file. */
+export async function stillPicture(buf: Buffer): Promise<Buffer> {
+  const { width, height } = inspectImage(buf);
+  // The size was checked when the job was sent, so nothing larger may come out now.
+  return sharp(buf, { pages: 1, limitInputPixels: width * height, failOn: "error" }).rotate().png({ compressionLevel: 3 }).toBuffer();
 }
 
 export function decodeImageParam(value: unknown): Buffer {

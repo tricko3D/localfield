@@ -202,10 +202,13 @@ export interface ComfyClient {
     clientId: string,
     timeoutMs: number,
     onProgress: (progress: number, label: string) => void,
+    /** Ends the wait early, for a job that was cancelled. */
+    stopped?: () => boolean,
   ): Promise<void>;
   historyImages(promptId: string): Promise<ComfyHistoryImage[]>;
   view(image: ComfyHistoryImage): Promise<{ bytes: Buffer; mime: string }>;
-  interrupt(): Promise<void>;
+  /** Stops this one prompt, whether it is running or still in line. */
+  cancel(promptId: string): Promise<void>;
   /** Asks ComfyUI to give back the graphics memory it holds. */
   free(): Promise<void>;
 }

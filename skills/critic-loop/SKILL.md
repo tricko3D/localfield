@@ -18,7 +18,7 @@ Agree with the person on:
 - **The stop.** A round limit and a time or cost limit. If they don't say, use three rounds, then ask.
 - **Who decides.** They do. If they say it's good, stop, whatever the score.
 
-Every round costs their AI plan's usage, and often graphics card time. Say so before a long run. "Go on until 9.5" can run all night and never get there.
+Every round costs their AI plan's usage, and often studio time. Say so before a long run. "Go on until 9.5" can run all night and never get there.
 
 ## One round
 1. **Measure.** Run every check that gives a number, such as `check_motion.py` from `game-animation`, triangle counts, frame time or loudness. Fix failures first. A critic's time is wasted on a broken file.

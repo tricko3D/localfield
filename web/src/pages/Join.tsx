@@ -2,21 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { api, auth, useAction, type Session } from "../api.ts";
+import { nextPage } from "../next.ts";
 import { Button, button, Field, OneThing } from "../ui.tsx";
 
 const OWNER_EMAIL = "owner@localfield.invalid";
-
-/** Where to go after signing in: back to an AI app's request, or to the page that asked. */
-function nextPage(search: string): string {
-  const query = new URLSearchParams(search);
-  if (query.has("client_id")) {
-    // The server checks the request again, so its old signature isn't needed.
-    for (const key of [...query.keys()]) if (["sig", "exp", "prompt"].includes(key) || key.startsWith("ba_")) query.delete(key);
-    return `/api/auth/oauth2/authorize?${query}`;
-  }
-  const next = query.get("next") ?? "";
-  return /^\/(?![/\\])/.test(next) ? next : "/studio";
-}
 
 function GitHub({ next, label = "Continue with GitHub" }: { next: string; label?: string }) {
   const start = useAction(async () => {
@@ -53,7 +42,7 @@ function Password({ first, next }: { first: boolean; next: string }) {
 
 export function SignIn({ session }: { session: Session }) {
   const search = useSearch();
-  const next = nextPage(search);
+  const next = nextPage(search, location.origin);
   // The server handles sign-in requests from apps, so that is a real page load and not a route.
   useEffect(() => { if (session.state !== "signed-out") location.replace(next); }, []);
   if (session.state !== "signed-out") return null;
@@ -61,7 +50,7 @@ export function SignIn({ session }: { session: Session }) {
   return (
     <OneThing>
       <h1 className="text-xl">Sign in to LocalField</h1>
-      <p className="mt-2 mb-5 text-dim">This studio runs on someone's own PC. If you're new, you can ask them for access after you sign in.</p>
+      <p className="mt-2 mb-5 text-dim">LocalField is invite-only. If you haven't received an invite, this isn't meant for you.</p>
       {new URLSearchParams(search).has("failed") && <p role="alert" className="mb-4 rounded-lg bg-accent-dim p-3 text-sm">GitHub didn't finish the sign-in. Try again.</p>}
       <GitHub next={next} />
     </OneThing>
@@ -75,9 +64,10 @@ export function AskAccess({ session }: { session: Session }) {
   }
   return (
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); ask.mutate(String(new FormData(e.currentTarget).get("note"))); }}>
-      <div><h1 className="text-xl">Ask for access</h1><p className="mt-1 text-dim">You're signed in as {session.login}. The owner decides who can use their PC.</p></div>
-      <Field label="Message to the owner (optional)"><input name="note" maxLength={300} className="field" placeholder="Hi, it's Sam from work" /></Field>
-      <Button type="submit" tone="main" busy={ask.isPending}>Ask for access</Button>
+      <div><h1 className="text-xl">LocalField is invite-only</h1><p className="mt-1 text-dim">You're signed in as {session.login}, which has no invite. If you received one, open its link. If you didn't, this isn't meant for you.</p></div>
+      <p className="text-sm text-dim">Expected to get in? Send the owner a request.</p>
+      <Field label="Message (optional)"><input name="note" maxLength={300} className="field" placeholder="Hi, it's Sam from work" /></Field>
+      <Button type="submit" busy={ask.isPending}>Send request</Button>
     </form>
   );
 }
@@ -106,7 +96,7 @@ export function Invited({ token, session }: { token: string; session: Session })
   return (
     <OneThing>
       <h1 className="text-xl">You're invited to LocalField</h1>
-      <p className="mt-2 mb-5 text-dim">Make pictures, clips, speech and 3D models on your friend's PC, from this website or from your own AI app.</p>
+      <p className="mt-2 mb-5 text-dim">Make pictures, clips, speech and 3D models, from this website or from your own AI app.</p>
       <GitHub next={`/invite/${token}`} label="Join with GitHub" />
     </OneThing>
   );

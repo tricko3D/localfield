@@ -88,7 +88,7 @@ export function createComfyClient(baseUrl: string): ComfyClient {
       }
     },
 
-    async waitForPrompt(promptId, clientId, timeoutMs, onProgress) {
+    async waitForPrompt(promptId, clientId, timeoutMs, onProgress, stopped) {
       const wsUrl = url.replace(/^http/, "ws") + `/ws?clientId=${encodeURIComponent(clientId)}`;
       await new Promise<void>((resolve, reject) => {
         const ws = new WebSocket(wsUrl);
@@ -99,6 +99,7 @@ export function createComfyClient(baseUrl: string): ComfyClient {
 
         // A short job can finish before the socket is open, so the history decides too.
         const poll = setInterval(async () => {
+          if (stopped?.()) return done();
           const entry = await getJson<Record<string, PromptHistory>>(`/history/${encodeURIComponent(promptId)}`).then(
             (history) => history[promptId],
             () => undefined,
@@ -173,8 +174,14 @@ export function createComfyClient(baseUrl: string): ComfyClient {
       await fetch(`${url}/free`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ unload_models: true, free_memory: true }) }).catch(() => undefined);
     },
 
-    async interrupt() {
-      await fetch(`${url}/interrupt`, { method: "POST" }).catch(() => undefined);
+    async cancel(promptId) {
+      const post = (path: string, body: unknown) =>
+        fetch(`${url}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => undefined);
+      const res = await post(`/api/jobs/${encodeURIComponent(promptId)}/cancel`, {});
+      if (res?.ok) return;
+      // Older versions have no such address. Out of the line first, in case it hasn't started.
+      await post("/queue", { delete: [promptId] });
+      await post("/interrupt", { prompt_id: promptId });
     },
   };
 }
@@ -213,7 +220,7 @@ export function createMockComfy(options?: {
       const found = images.find((img) => img.filename === image.filename) ?? images[0];
       return { bytes: found.bytes, mime: "image/png" };
     },
-    async interrupt() {},
+    async cancel() {},
     async free() {},
   };
 }

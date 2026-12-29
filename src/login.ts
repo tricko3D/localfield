@@ -26,7 +26,7 @@ export interface PublicSettings {
 
 /** The one part of the provider's own API used here. Its published type is too loose to use directly. */
 interface TokenChecker {
-  validateAccessToken(token: string): Promise<{ active?: boolean; sub?: string; aud?: string | string[] }>;
+  validateAccessToken(token: string): Promise<{ active?: boolean; sub?: string; scope?: string; aud?: string | string[] }>;
 }
 
 /** Someone who signed in. They can use the studio once `user` is set. */
@@ -207,6 +207,7 @@ export function createLogin(db: GateDb, opts: { port: number; ownerLogin?: strin
       const payload = await provider.validateAccessToken(token).catch(() => null);
       const audience = [payload?.aud ?? []].flat();
       if (!payload?.active || !payload.sub || !audience.includes(`${origin}/mcp`)) return null;
+      if (!payload.scope?.split(" ").includes("studio")) return null;
       return personOf(payload.sub);
     },
 

@@ -245,6 +245,15 @@ describe("AI apps", () => {
     assert.notEqual((await token(fields)).status, 200, "a code works once");
   });
 
+  it("refuses an app that wasn't given the studio", async () => {
+    const redirect = "http://127.0.0.1:5123/callback";
+    const { client_id } = await register(redirect);
+    const { redirect: back } = await consent(authorizeUrl(client_id, redirect, { scope: "offline_access" }), friend);
+    const { status, body } = await token({ grant_type: "authorization_code", code: new URL(back).searchParams.get("code")!, client_id, redirect_uri: redirect, code_verifier: VERIFIER, resource: `${PUBLIC}/mcp` });
+    assert.equal(status, 200, JSON.stringify(body));
+    assert.equal(await me(body.access_token), 401);
+  });
+
   it("keeps working after the browser signs out, and stops when disconnected", async () => {
     const who = await githubHeaders(gate, alice);
     const { client_id, tokens } = await connect(who);

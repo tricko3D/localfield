@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { requireUnblocked } from "./http.ts";
 import { GateError } from "./errors.ts";
 import { evaluateMode, startOfLocalDayIso, submissionDisposition } from "./schedule.ts";
-import { extensionForMime, inspectImage } from "./images.ts";
+import { extensionForMime, inspectImage, stillPicture } from "./images.ts";
 import { mimeForFile } from "./media.ts";
 import { isRemote, REMOTE_TEMPLATES, type OpenRouter } from "./openrouter.ts";
 import { applyTemplate, loadTemplates, promptPreview, validateParams } from "./templates.ts";
@@ -165,13 +165,14 @@ export function createJobService(opts: {
       if (["completed", "failed", "rejected", "cancelled"].includes(job.status)) {
         throw new GateError("CONFLICT", `Job is already ${job.status}`, 409);
       }
-      if (job.status === "running" && !isRemote(job.template)) await opts.comfy.interrupt();
       const updated = opts.db.updateJob(jobId, {
         status: "cancelled",
         finishedAt: new Date().toISOString(),
         error: "Cancelled",
       });
       opts.db.addLog(job.userId, job.id, "cancelled", "cancelled");
+      // Marked first, so the worker sees it even if ComfyUI doesn't have this job yet.
+      if (job.status === "running" && !isRemote(job.template) && job.comfyPromptId) await opts.comfy.cancel(job.comfyPromptId);
       const user = opts.db.getUser(job.userId);
       if (user) opts.onStatus?.(updated, user);
       return updated;
@@ -281,6 +282,7 @@ export function startWorker(opts: {
 
   const runOne = async (job: JobRecord, lane: keyof typeof active) => {
     active[lane] += 1;
+    const cancelled = () => opts.db.getJob(job.id)?.status === "cancelled";
     const user = opts.db.getUser(job.userId);
     try {
       opts.db.updateJob(job.id, {
@@ -305,25 +307,27 @@ export function startWorker(opts: {
       const images = opts.db.inputPictures(job.id);
       const uploaded: Record<string, string> = {};
       for (const [name, img] of Object.entries(images)) {
-        const filename = `${job.id}_${name}.${img.mime.split("/")[1] || "png"}`;
-        uploaded[name] = await opts.comfy.uploadImage(Buffer.from(img.bytes), filename, img.mime);
+        const still = await stillPicture(Buffer.from(img.bytes));
+        if (cancelled()) return;
+        uploaded[name] = await opts.comfy.uploadImage(still, `${job.id}_${name}.png`, "image/png");
       }
 
       const workflow = applyTemplate(template, job.params, uploaded);
       const clientId = randomUUID();
       const promptId = randomUUID();
+      if (cancelled()) return;
       opts.db.updateJob(job.id, { comfyPromptId: promptId, progressLabel: "Queued in ComfyUI" });
       await opts.comfy.submit(workflow, clientId, promptId);
+      // Cancelled while it was being handed over, before ComfyUI knew it.
+      if (cancelled()) return await opts.comfy.cancel(promptId);
       const timeoutMs = Math.max(opts.env.jobTimeoutMs, (template.manifest.limits?.timeoutMinutes ?? 0) * 60_000);
       await opts.comfy.waitForPrompt(promptId, clientId, timeoutMs, (progress, label) => {
         const current = opts.db.getJob(job.id);
         if (current?.status === "running") {
           opts.db.updateJob(job.id, { progress, progressLabel: label });
         }
-      });
-
-      const current = opts.db.getJob(job.id);
-      if (current?.status === "cancelled") return;
+      }, cancelled);
+      if (cancelled()) return;
 
       const history = await opts.comfy.historyImages(promptId);
       const outDir = join(opts.env.outputsDir, job.id);
@@ -337,7 +341,7 @@ export function startWorker(opts: {
         index += 1;
       }
 
-      finish(job, index, user);
+      if (!cancelled()) finish(job, index, user);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       const current = opts.db.getJob(job.id);

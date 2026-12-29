@@ -29,22 +29,22 @@ export function PublicPage({ session, current, over, children }: { session: Sess
 }
 
 export function Landing({ session }: { session: Session }) {
-  useEffect(() => { document.title = "LocalField, a film studio on your own PC"; }, []);
+  useEffect(() => { document.title = "LocalField, an invite-only film studio"; }, []);
   return (
     <PublicPage session={session} over>
       <Cover id="harbor-whale" height="min-h-[max(38rem,100dvh)]">
-        <h1 className="headline max-w-4xl xl:text-8xl">A film studio on your own PC</h1>
-        <p className="mt-5 max-w-xl text-lg">Everyone runs a studio on their own graphics card and shares it with friends. Pictures, clips, voices and 3D, all made with models that run on that card.</p>
-        <div className="mt-7 flex flex-wrap gap-3"><a href="#build" className={button("main", "min-h-12 px-6 text-base")}>Build your own</a><Link href="/studio" className={button("plain", "min-h-12 border-transparent bg-ink/60 px-6 text-base")}>{session.state === "member" ? "Open this studio" : "I have an invite"}</Link></div>
+        <h1 className="headline max-w-4xl xl:text-8xl">A film studio, by invitation</h1>
+        <p className="mt-5 max-w-xl text-lg">Pictures, clips, voices and 3D, from one sentence or straight from your AI app. LocalField is invite-only.</p>
+        <div className="mt-7 flex flex-wrap gap-3"><Link href="/studio" className={button("main", "min-h-12 px-6 text-base")}>{session.state === "member" ? "Open the studio" : "I have an invite"}</Link><a href="#build" className={button("plain", "min-h-12 border-transparent bg-ink/60 px-6 text-base")}>Build your own</a></div>
       </Cover>
 
       <div className="space-y-16 py-16 sm:space-y-24">
-        <Stories open={session.state === "member"} about="Every picture and clip on this page was made by LocalField itself, on one graphics card." />
+        <Stories open={session.state === "member"} about="Every picture and clip on this page was made with LocalField." />
 
         <section className="stage grid gap-3 lg:grid-cols-[2.1fr_1fr]">
           <div className="relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-2xl p-5 sm:min-h-[36rem] sm:p-8">
             <Scene id="last-stage" play="visible" className="absolute inset-0 -z-10" /><div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/20 to-transparent" />
-            <h2 className="max-w-xl font-display text-4xl leading-none font-extrabold sm:text-6xl">Seven tools, one card</h2>
+            <h2 className="max-w-xl font-display text-4xl leading-none font-extrabold sm:text-6xl">Seven tools, one studio</h2>
             <p className="mt-3 max-w-md text-lg">Start with a sentence. Turn it into a picture, set it moving, give it a voice.</p>
           </div>
           <ul className="flex flex-col justify-between">
@@ -64,7 +64,7 @@ export function Landing({ session }: { session: Session }) {
             <p className="mt-4 max-w-lg text-lg">LocalField is also an MCP server. Claude, Codex, Cursor and other apps can use every tool, and come with skills for films, ads, repeating characters and game models.</p>
             <p className="mt-3 max-w-lg text-lg">Friends open an invite link, sign in with GitHub and press Allow. Nobody copies a key.</p>
             {!onlyOnPc(session.mcpUrl) && <><div className="mt-7 flex flex-wrap gap-3"><AddToClaude url={session.mcpUrl} /><Link href="/connect" className={button("plain", "min-h-12 border-transparent bg-ink/60 px-6")}>Help and other apps</Link></div>
-            <p className="mt-3 max-w-lg text-sm">{session.state === "member" ? "Press Add, then Connect, then Allow." : "This connects to this studio, so you need its owner's invite. Press Add, then Connect, sign in with GitHub and press Allow."}</p></>}
+            <p className="mt-3 max-w-lg text-sm">{session.state === "member" ? "Press Add, then Connect, then Allow." : "You need an invite for this. Press Add, then Connect, sign in with GitHub and press Allow."}</p></>}
           </div>
         </section>
 

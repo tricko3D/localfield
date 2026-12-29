@@ -48,7 +48,7 @@ Once it plays well, run `critic-loop`. In each round, make what exists better. N
 Save a `state.json` for each character or place: what is done, the measured numbers, and what is next. Another session can then carry on.
 
 ## Good to know
-- The gate shares one graphics card. Make a draft, show it, and only then make the high quality one.
+- Everyone shares the gate, and jobs wait in line. Make a draft, show it, and only then make the high quality one.
 - There is no local tool for music or sound effects, and none that rigs a character by itself. The other skills say what to do instead.
 
 ## Credit
