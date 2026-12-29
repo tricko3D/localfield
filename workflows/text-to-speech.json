@@ -1,0 +1,11 @@
+{
+  "tts": {
+    "class_type": "CaramelSpeech",
+    "inputs": {
+      "text": "Hello!",
+      "voice": "caramel-2-female",
+      "tone": "normal",
+      "seed": 697
+    }
+  }
+}

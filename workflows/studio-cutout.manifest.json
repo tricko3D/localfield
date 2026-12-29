@@ -1,0 +1,22 @@
+{
+  "name": "studio-cutout",
+  "title": "Studio cutout",
+  "description": "Removes the background and saves a transparent PNG.",
+  "workflow": "studio-cutout.json",
+  "params": {
+    "image": {
+      "type": "image",
+      "required": true
+    }
+  },
+  "bindings": {
+    "image": {
+      "node": "image",
+      "input": "image"
+    }
+  },
+  "limits": {
+    "maxResolution": 2048,
+    "maxInputImagePixels": 4194304
+  }
+}

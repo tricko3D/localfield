@@ -1,0 +1,70 @@
+{
+  "name": "txt2img",
+  "title": "Text to image",
+  "description": "Basic SDXL txt2img. Change the checkpoint name in txt2img.json to a model you actually have.",
+  "workflow": "txt2img.json",
+  "params": {
+    "prompt": {
+      "type": "string",
+      "required": true,
+      "maxLength": 2000,
+      "description": "Positive prompt"
+    },
+    "negative": {
+      "type": "string",
+      "default": "blurry, low quality",
+      "maxLength": 2000,
+      "description": "Negative prompt"
+    },
+    "seed": {
+      "type": "integer",
+      "min": 0,
+      "max": 2147483647,
+      "description": "Sampler seed. Omit for a random seed."
+    },
+    "steps": {
+      "type": "integer",
+      "min": 1,
+      "max": 40,
+      "default": 20,
+      "description": "Sampler steps"
+    },
+    "cfg": {
+      "type": "number",
+      "min": 1,
+      "max": 15,
+      "default": 7,
+      "description": "Classifier-free guidance"
+    },
+    "width": {
+      "type": "integer",
+      "min": 256,
+      "max": 1024,
+      "default": 1024,
+      "multipleOf": 8,
+      "description": "Output width in pixels"
+    },
+    "height": {
+      "type": "integer",
+      "min": 256,
+      "max": 1024,
+      "default": 1024,
+      "multipleOf": 8,
+      "description": "Output height in pixels"
+    }
+  },
+  "bindings": {
+    "prompt": { "node": "6", "input": "text" },
+    "negative": { "node": "7", "input": "text" },
+    "seed": { "node": "3", "input": "seed" },
+    "steps": { "node": "3", "input": "steps" },
+    "cfg": { "node": "3", "input": "cfg" },
+    "width": { "node": "5", "input": "width" },
+    "height": { "node": "5", "input": "height" }
+  },
+  "limits": {
+    "widthParam": "width",
+    "heightParam": "height",
+    "stepsParam": "steps"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+config.json
+launchers.json
+data/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+Thumbs.db
+*.log

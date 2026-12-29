@@ -1,0 +1,34 @@
+{
+  "name": "studio-upscale",
+  "title": "Studio upscale",
+  "description": "Enlarges a picture. scale 0.5 is 2x, scale 1 is 4x.",
+  "workflow": "studio-upscale.json",
+  "params": {
+    "image": {
+      "type": "image",
+      "required": true
+    },
+    "scale": {
+      "type": "number",
+      "enum": [
+        0.5,
+        1
+      ],
+      "default": 0.5
+    }
+  },
+  "bindings": {
+    "image": {
+      "node": "image",
+      "input": "image"
+    },
+    "scale": {
+      "node": "scale",
+      "input": "scale_by"
+    }
+  },
+  "limits": {
+    "maxResolution": 2048,
+    "maxInputImagePixels": 4194304
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "name": "text-to-speech",
+  "title": "Text to speech",
+  "description": "Speaks English text with Caramel-2 and returns a .wav file.",
+  "workflow": "text-to-speech.json",
+  "params": {
+    "text": {
+      "type": "string",
+      "required": true,
+      "maxLength": 1500,
+      "description": "What to say, in English. <p:500> adds a pause."
+    },
+    "voice": {
+      "type": "string",
+      "default": "caramel-2-female",
+      "enum": [
+        "caramel-2-female",
+        "caramel-2-male"
+      ]
+    },
+    "tone": {
+      "type": "string",
+      "default": "normal",
+      "enum": [
+        "normal",
+        "happy",
+        "excited",
+        "thinking",
+        "serious",
+        "shout"
+      ]
+    },
+    "seed": {
+      "type": "integer",
+      "default": 697,
+      "min": 0,
+      "max": 2147483647,
+      "description": "Change it for a different take"
+    }
+  },
+  "bindings": {
+    "text": {
+      "node": "tts",
+      "input": "text"
+    },
+    "voice": {
+      "node": "tts",
+      "input": "voice"
+    },
+    "tone": {
+      "node": "tts",
+      "input": "tone"
+    },
+    "seed": {
+      "node": "tts",
+      "input": "seed"
+    }
+  }
+}

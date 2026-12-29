@@ -1,0 +1,65 @@
+{
+  "name": "studio-edit",
+  "title": "Studio edit",
+  "description": "Changes a picture from an instruction and keeps its shape. Up to two more reference pictures.",
+  "workflow": "studio-edit.json",
+  "params": {
+    "prompt": {
+      "type": "string",
+      "required": true,
+      "maxLength": 4000
+    },
+    "image": {
+      "type": "image",
+      "required": true
+    },
+    "image2": {
+      "type": "image"
+    },
+    "image3": {
+      "type": "image"
+    },
+    "steps": {
+      "type": "integer",
+      "min": 4,
+      "max": 40,
+      "default": 25
+    },
+    "seed": {
+      "type": "integer",
+      "min": 0,
+      "max": 2147483647,
+      "description": "Omit for a random seed."
+    }
+  },
+  "bindings": {
+    "seed": {
+      "node": "sample",
+      "input": "seed"
+    },
+    "steps": {
+      "node": "sample",
+      "input": "steps"
+    },
+    "prompt": {
+      "node": "text",
+      "input": "prompt"
+    },
+    "image": {
+      "node": "image1",
+      "input": "image"
+    },
+    "image2": {
+      "node": "image2",
+      "input": "image"
+    },
+    "image3": {
+      "node": "image3",
+      "input": "image"
+    }
+  },
+  "limits": {
+    "maxResolution": 2048,
+    "maxInputImagePixels": 4194304
+  }
+}

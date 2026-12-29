@@ -1,0 +1,38 @@
+{
+  "name": "localfield",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A studio for pictures, clips, speech and 3D that runs on your own graphics card and is shared with friends",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "setup": "node --disable-warning=ExperimentalWarning --import tsx src/setup.ts",
+    "build:web": "npm --prefix web install --no-audit --no-fund && npm --prefix web run build",
+    "start": "node --disable-warning=ExperimentalWarning --import tsx src/index.ts",
+    "dev": "node --disable-warning=ExperimentalWarning --import tsx --watch src/index.ts",
+    "admin": "node --disable-warning=ExperimentalWarning --import tsx src/cli.ts",
+    "test": "node --disable-warning=ExperimentalWarning --import tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-shortcut.ps1",
+    "check": "node --disable-warning=ExperimentalWarning --import tsx src/setup-models.ts check",
+    "models": "node --disable-warning=ExperimentalWarning --import tsx src/setup-models.ts get"
+  },
+  "dependencies": {
+    "@better-auth/oauth-provider": "^1.7.32",
+    "@hono/node-server": "^2.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "better-auth": "^1.7.32",
+    "discord.js": "^14.29.0",
+    "hono": "^5.0.6",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "license": "MIT"
+}

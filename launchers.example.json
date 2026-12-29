@@ -1,0 +1,6 @@
+{
+  "modelFolders": ["~/.cache/huggingface/hub", "~/.lmstudio/models"],
+  "llamaServer": "llama-server",
+  "llamaPort": 8081,
+  "programs": []
+}

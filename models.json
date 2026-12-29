@@ -1,0 +1,26 @@
+{
+  "tools": {
+    "image": { "title": "Pictures, edits and the one-click apps", "templates": ["studio-image", "studio-edit", "studio-scene"], "models": ["qwen-image", "qwen-text", "qwen-vae"], "nodes": [] },
+    "video": { "title": "Clips up to 5 seconds", "templates": ["studio-video"], "models": ["wan-video", "wan-text", "wan-vae"], "nodes": [] },
+    "3d": { "title": "3D models from a picture", "templates": ["image-to-3d-draft", "image-to-3d-high"], "models": ["trellis", "trellis-shape", "trellis-texture", "dino", "birefnet"], "nodes": [] },
+    "cutout": { "title": "Cut out the subject", "templates": ["studio-cutout"], "models": ["birefnet"], "nodes": [] },
+    "enlarge": { "title": "Enlarge a picture", "templates": ["studio-upscale"], "models": ["esrgan"], "nodes": [] },
+    "voice": { "title": "Speech", "templates": ["text-to-speech"], "models": [], "nodes": ["CaramelSpeech"], "note": "Has its own setup, see extras/comfyui-caramel/setup.sh. About 6 GB more." },
+    "sdxl": { "title": "Extra: plain SDXL pictures for scripts, not used by the studio", "templates": ["txt2img", "img2img"], "models": ["realvis"], "nodes": [] }
+  },
+  "models": {
+    "qwen-image": { "folder": "diffusion_models", "bytes": 7256783064, "license": "Qwen Research License: no commercial use", "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors" },
+    "qwen-text": { "folder": "text_encoders", "bytes": 6312105364, "license": "Qwen Research License: no commercial use", "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_w4a8.safetensors" },
+    "qwen-vae": { "folder": "vae", "bytes": 675509688, "license": "Qwen Research License: no commercial use", "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors" },
+    "wan-video": { "folder": "diffusion_models", "bytes": 9999658848, "license": "Apache 2.0", "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors" },
+    "wan-text": { "folder": "text_encoders", "bytes": 6735906897, "license": "Apache 2.0", "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" },
+    "wan-vae": { "folder": "vae", "bytes": 1409400960, "license": "Apache 2.0", "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors" },
+    "trellis": { "folder": "diffusion_models", "bytes": 10338297616, "license": "MIT", "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/diffusion_models/trellis_2_bf16.safetensors" },
+    "trellis-shape": { "folder": "vae", "bytes": 1095844024, "license": "MIT", "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors" },
+    "trellis-texture": { "folder": "vae", "bytes": 948461364, "license": "MIT", "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors" },
+    "dino": { "folder": "clip_vision", "bytes": 1212559776, "license": "See the model page", "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/clip_vision/dino_v3_vit_l.safetensors" },
+    "birefnet": { "folder": "background_removal", "bytes": 444473596, "license": "MIT", "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors" },
+    "esrgan": { "folder": "upscale_models", "bytes": 67040989, "license": "BSD 3-Clause", "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth" },
+    "realvis": { "folder": "checkpoints", "bytes": 6938065488, "license": "OpenRAIL++", "url": "https://huggingface.co/SG161222/RealVisXL_V5.0/resolve/main/RealVisXL_V5.0_fp16.safetensors" }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "name": "studio-image",
+  "title": "Studio image",
+  "description": "Text to image with Qwen Image 2.1.",
+  "workflow": "studio-image.json",
+  "params": {
+    "prompt": {
+      "type": "string",
+      "required": true,
+      "maxLength": 4000
+    },
+    "width": {
+      "type": "integer",
+      "min": 256,
+      "max": 2048,
+      "default": 1024,
+      "multipleOf": 32
+    },
+    "height": {
+      "type": "integer",
+      "min": 256,
+      "max": 2048,
+      "default": 1024,
+      "multipleOf": 32
+    },
+    "steps": {
+      "type": "integer",
+      "min": 4,
+      "max": 40,
+      "default": 25
+    },
+    "seed": {
+      "type": "integer",
+      "min": 0,
+      "max": 2147483647,
+      "description": "Omit for a random seed."
+    }
+  },
+  "bindings": {
+    "seed": {
+      "node": "sample",
+      "input": "seed"
+    },
+    "steps": {
+      "node": "sample",
+      "input": "steps"
+    },
+    "prompt": {
+      "node": "text",
+      "input": "prompt"
+    },
+    "width": {
+      "node": "latent",
+      "input": "width"
+    },
+    "height": {
+      "node": "latent",
+      "input": "height"
+    }
+  },
+  "limits": {
+    "maxResolution": 2048,
+    "maxInputImagePixels": 4194304
+  }
+}

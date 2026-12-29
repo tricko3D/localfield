@@ -1,0 +1,86 @@
+{
+  "name": "studio-video",
+  "title": "Studio video",
+  "description": "Text or first frame to video with Wan 2.2 5B.",
+  "workflow": "studio-video.json",
+  "params": {
+    "prompt": {
+      "type": "string",
+      "required": true,
+      "maxLength": 4000
+    },
+    "image": {
+      "type": "image"
+    },
+    "width": {
+      "type": "integer",
+      "min": 256,
+      "max": 1280,
+      "multipleOf": 32,
+      "default": 1280
+    },
+    "height": {
+      "type": "integer",
+      "min": 256,
+      "max": 1280,
+      "multipleOf": 32,
+      "default": 704
+    },
+    "length": {
+      "type": "integer",
+      "enum": [
+        49,
+        73,
+        97,
+        121
+      ],
+      "default": 73
+    },
+    "steps": {
+      "type": "integer",
+      "min": 4,
+      "max": 40,
+      "default": 20
+    },
+    "seed": {
+      "type": "integer",
+      "min": 0,
+      "max": 2147483647,
+      "description": "Omit for a random seed."
+    }
+  },
+  "bindings": {
+    "seed": {
+      "node": "sample",
+      "input": "seed"
+    },
+    "steps": {
+      "node": "sample",
+      "input": "steps"
+    },
+    "prompt": {
+      "node": "text",
+      "input": "text"
+    },
+    "image": {
+      "node": "image",
+      "input": "image"
+    },
+    "width": {
+      "node": "latent",
+      "input": "width"
+    },
+    "height": {
+      "node": "latent",
+      "input": "height"
+    },
+    "length": {
+      "node": "latent",
+      "input": "length"
+    }
+  },
+  "limits": {
+    "maxResolution": 2048,
+    "maxInputImagePixels": 4194304, "timeoutMinutes": 40
+  }
+}

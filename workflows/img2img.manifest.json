@@ -1,0 +1,64 @@
+{
+  "name": "img2img",
+  "title": "Image to image",
+  "description": "Basic img2img. Send the input image as base64 or a data URL. Change the checkpoint in img2img.json.",
+  "workflow": "img2img.json",
+  "params": {
+    "prompt": {
+      "type": "string",
+      "required": true,
+      "maxLength": 2000,
+      "description": "Positive prompt"
+    },
+    "negative": {
+      "type": "string",
+      "default": "blurry, low quality",
+      "maxLength": 2000,
+      "description": "Negative prompt"
+    },
+    "image": {
+      "type": "image",
+      "required": true,
+      "description": "Input image as base64 or a data URL"
+    },
+    "seed": {
+      "type": "integer",
+      "min": 0,
+      "max": 2147483647,
+      "description": "Sampler seed. Omit for a random seed."
+    },
+    "steps": {
+      "type": "integer",
+      "min": 1,
+      "max": 40,
+      "default": 20,
+      "description": "Sampler steps"
+    },
+    "denoise": {
+      "type": "number",
+      "min": 0.1,
+      "max": 0.9,
+      "default": 0.55,
+      "description": "How strongly to rewrite the input image"
+    },
+    "cfg": {
+      "type": "number",
+      "min": 1,
+      "max": 15,
+      "default": 7,
+      "description": "Classifier-free guidance"
+    }
+  },
+  "bindings": {
+    "prompt": { "node": "6", "input": "text" },
+    "negative": { "node": "7", "input": "text" },
+    "image": { "node": "10", "input": "image" },
+    "seed": { "node": "3", "input": "seed" },
+    "steps": { "node": "3", "input": "steps" },
+    "denoise": { "node": "3", "input": "denoise" },
+    "cfg": { "node": "3", "input": "cfg" }
+  },
+  "limits": {
+    "stepsParam": "steps"
+  }
+}

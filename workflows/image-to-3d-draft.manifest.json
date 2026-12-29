@@ -1,0 +1,44 @@
+{
+  "name": "image-to-3d-draft",
+  "title": "Image to 3D (draft)",
+  "description": "One picture of one object to a textured .glb with TRELLIS.2, 512, about 1 minute.",
+  "workflow": "image-to-3d-draft.json",
+  "params": {
+    "image": {
+      "type": "image",
+      "required": true,
+      "description": "upload:<id>, job:<job id>/<file>, base64 or data URL."
+    },
+    "faces": {
+      "type": "integer",
+      "min": 2000,
+      "max": 100000,
+      "default": 15000,
+      "description": "Triangle budget of the model"
+    },
+    "seed": {
+      "type": "integer",
+      "min": 0,
+      "max": 2147483647,
+      "description": "Change it for a different shape. Omit for a random seed."
+    }
+  },
+  "bindings": {
+    "image": {
+      "node": "image",
+      "input": "image"
+    },
+    "faces": {
+      "node": "decimate",
+      "input": "target_face_count"
+    },
+    "seed": {
+      "node": "ss_sample",
+      "input": "seed"
+    }
+  },
+  "limits": {
+    "maxResolution": 2048,
+    "maxInputImagePixels": 4194304
+  }
+}

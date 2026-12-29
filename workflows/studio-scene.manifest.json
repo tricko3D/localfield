@@ -1,0 +1,87 @@
+{
+  "name": "studio-scene",
+  "title": "Studio scene",
+  "description": "A new picture in any shape, from one to three reference pictures.",
+  "workflow": "studio-scene.json",
+  "params": {
+    "prompt": {
+      "type": "string",
+      "required": true,
+      "maxLength": 4000
+    },
+    "image": {
+      "type": "image",
+      "required": true
+    },
+    "image2": {
+      "type": "image"
+    },
+    "image3": {
+      "type": "image"
+    },
+    "width": {
+      "type": "integer",
+      "min": 256,
+      "max": 2048,
+      "default": 1024,
+      "multipleOf": 32
+    },
+    "height": {
+      "type": "integer",
+      "min": 256,
+      "max": 2048,
+      "default": 1024,
+      "multipleOf": 32
+    },
+    "steps": {
+      "type": "integer",
+      "min": 4,
+      "max": 40,
+      "default": 25
+    },
+    "seed": {
+      "type": "integer",
+      "min": 0,
+      "max": 2147483647,
+      "description": "Omit for a random seed."
+    }
+  },
+  "bindings": {
+    "seed": {
+      "node": "sample",
+      "input": "seed"
+    },
+    "steps": {
+      "node": "sample",
+      "input": "steps"
+    },
+    "prompt": {
+      "node": "text",
+      "input": "prompt"
+    },
+    "image": {
+      "node": "image1",
+      "input": "image"
+    },
+    "image2": {
+      "node": "image2",
+      "input": "image"
+    },
+    "image3": {
+      "node": "image3",
+      "input": "image"
+    },
+    "width": {
+      "node": "latent",
+      "input": "width"
+    },
+    "height": {
+      "node": "latent",
+      "input": "height"
+    }
+  },
+  "limits": {
+    "maxResolution": 2048,
+    "maxInputImagePixels": 4194304
+  }
+}

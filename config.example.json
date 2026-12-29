@@ -1,0 +1,36 @@
+{
+  "timezone": "",
+  "override": null,
+  "schedule": {
+    "monday": {
+      "mode": "open"
+    },
+    "tuesday": {
+      "mode": "open"
+    },
+    "wednesday": {
+      "mode": "open"
+    },
+    "thursday": {
+      "mode": "open"
+    },
+    "friday": {
+      "mode": "open"
+    },
+    "saturday": {
+      "mode": "open"
+    },
+    "sunday": {
+      "mode": "open"
+    }
+  },
+  "limits": {
+    "maxResolution": 1024,
+    "maxSteps": 40,
+    "maxBatch": 1,
+    "maxInputImageBytes": 10485760,
+    "maxInputImagePixels": 1048576,
+    "defaultDailyQuota": 20,
+    "defaultRateLimitPerHour": 10
+  }
+}
