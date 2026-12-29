@@ -47,7 +47,7 @@ describe("image-to-3D and MCP over HTTP", () => {
 
   it("serves the skills and nothing outside them", async () => {
     const skills = JSON.parse((await tool("list_skills", {})).result.content[0].text) as Array<{ name: string; description: string; files: string[] }>;
-    assert.deepEqual(skills.map((s) => s.name).sort(), ["build-localfield", "consistent-character", "gate-3d-workflow", "hard-surface-cad", "picture-direction", "product-ads", "roblox-mesh-cleanup", "short-film"]);
+    assert.deepEqual(skills.map((s) => s.name).sort(), ["build-localfield", "consistent-character", "critic-loop", "game-animation", "game-characters", "game-effects", "game-environments", "game-feel", "game-ui", "gate-3d-workflow", "hard-surface-cad", "make-a-game", "picture-direction", "product-ads", "roblox-mesh-cleanup", "short-film"]);
     assert.ok(skills.every((s) => s.description));
     assert.match((await tool("get_skill", { name: "gate-3d-workflow" })).result.content[0].text, /^---/);
     assert.match((await tool("get_skill", { name: "roblox-mesh-cleanup", file: "cleanup.py" })).result.content[0].text, /import bpy/);

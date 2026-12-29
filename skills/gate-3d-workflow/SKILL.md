@@ -16,6 +16,7 @@ The gate runs on a friend's graphics card and makes pictures, 3D models and spee
 |---|---|
 | Characters, creatures, plants, rocks, food, statues | Gate: picture, then `image-to-3d-draft`. Then the `roblox-mesh-cleanup` skill. |
 | Weapons (such as "a sci-fi AK-47"), vehicles, machines, crates, doors, anything with straight edges or moving parts | The `hard-surface-cad` skill. Use a gate picture as the reference. |
+| A character that has to move, or a whole game | The `game-characters` or `make-a-game` skill. |
 | Both, such as a robot with a plant on it | Make each part its own way, then join them in Blender. |
 
 Not sure? Try a draft from the gate first. It takes about a minute. If edges look melted, switch to CAD.

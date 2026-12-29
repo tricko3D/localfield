@@ -1,17 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import { Box, Clapperboard, Hammer, Image, Sparkles, type LucideIcon } from "lucide-react";
+import { Box, Clapperboard, Gamepad2, Hammer, Image, Sparkles, type LucideIcon } from "lucide-react";
 import { useEffect } from "react";
 import { Link } from "wouter";
 import { Cover } from "../scene.tsx";
 import { button, Copy, Loading, Notice } from "../ui.tsx";
 
 interface Skill { name: string; description: string; files: string[]; title: string; group: string; about: string; example: string }
-const ICONS: Record<string, LucideIcon> = { Films: Clapperboard, Pictures: Image, "3D": Box, "Set up": Hammer };
+const ICONS: Record<string, LucideIcon> = { Films: Clapperboard, Pictures: Image, "3D": Box, Games: Gamepad2, "Set up": Hammer };
 const ORDER = Object.keys(ICONS);
+
+const first = (s: Skill) => s.description.startsWith("Start here");
 
 const useSkills = () => useQuery({ queryKey: ["skills"], staleTime: Infinity, queryFn: async () => {
   const list = (await (await fetch("/skills/index.json")).json()) as Skill[];
-  return list.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group) || b.title.localeCompare(a.title));
+  return list.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group) || Number(first(b)) - Number(first(a)) || b.title.localeCompare(a.title));
 } });
 
 /** What to paste into an agent that isn't connected. It can read the files by itself. */
@@ -52,7 +54,7 @@ export function Skills() {
   // The list isn't there yet when the browser looks for the part after #.
   useEffect(() => { if (ready && location.hash) { const { hash } = location; location.replace(hash); } }, [ready]);
   return (
-    <><Cover id="paper-town"><h1 className="headline">Skills</h1><p className="mt-3 max-w-xl text-lg">Guides that teach your AI app to make a whole piece, such as a film or a set of ads, with the tools in this studio.</p></Cover>
+    <><Cover id="paper-town"><h1 className="headline">Skills</h1><p className="mt-3 max-w-xl text-lg">Guides that teach your AI app to make a whole piece, such as a film, a set of ads or a game, with the tools in this studio.</p></Cover>
     <div className="stage space-y-12 pt-4 pb-16">
       <section>
         <h2 className="mb-4">How to add them</h2>

@@ -17,7 +17,7 @@ It checks your graphics card, asks which tools you want, gets the models, and he
 ## What you get
 
 - **A studio website** with a camera kit for pictures, video, edits, voice, 3D, saved characters and 18 one-click apps.
-- **An MCP server**, so Claude, Codex, Cursor and others can use every tool. It comes with [skills](skills) for short films, product ads, repeating characters and game models.
+- **An MCP server**, so Claude, Codex, Cursor and others can use every tool. It comes with [skills](skills) for short films, product ads, repeating characters, 3D models and making games.
 - **Invite links.** A friend opens one, signs in with GitHub and is in. Nobody copies a key.
 - **A dashboard** only you can open: the queue, people and their limits, opening hours, and tools on or off.
 - **A launcher** in the dashboard, for ComfyUI and for models that run outside it. Language models (.gguf files) show up by themselves and run in llama.cpp. Add other programs in `launchers.json`.

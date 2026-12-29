@@ -8,6 +8,6 @@ it("tells people what every skill does and what to ask for", () => {
   for (const card of cards) {
     assert.notEqual(card.title, card.name, `${card.name} needs a title`);
     assert.ok(card.example, `${card.name} needs an example`);
-    assert.ok(["Films", "Pictures", "3D", "Set up"].includes(card.group), `${card.name} has an unknown group`);
+    assert.ok(["Films", "Pictures", "3D", "Games", "Set up"].includes(card.group), `${card.name} has an unknown group`);
   }
 });
