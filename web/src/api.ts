@@ -10,6 +10,7 @@ export interface Session {
   login: string;
   name: string;
   blocked: boolean;
+  askFirst: boolean;
   gate: "open" | "manual" | "hours" | "closed";
   queue: number;
   tools: Record<string, boolean>;
@@ -20,6 +21,7 @@ export interface Job {
   id: string;
   template: string;
   status: "pending" | "approved" | "running" | "completed" | "failed" | "rejected" | "cancelled";
+  holdReason: "manual" | "hours" | "person" | null;
   promptPreview: string;
   progress: number;
   progressLabel: string;

@@ -156,6 +156,7 @@ function Workbench({ tool, app, about, session }: { tool: string; app?: StudioAp
 
   const settings = options.map((o) => <Setting key={o.key} option={o} value={picks[o.key] ?? ""} chip={dock} onChange={(v) => pick(o.key, v)} />);
   const pictureSlots = slots.map((label, i) => <PictureSlot key={i} label={label} small={dock} value={pictures[i]} onChange={(ref) => setPictures((old) => { const next = [...old]; next[i] = ref; return next; })} />);
+  const rule = session.askFirst && session.gate !== "closed" ? "manual" : session.gate;
   const go = <Button type="submit" tone="main" className={dock ? "min-h-12 shrink-0 px-6" : "min-h-12 w-full"} disabled={off || session.blocked} busy={make.isPending}>{make.isPending ? "Starting" : about.action}</Button>;
   const notes = (
     <>
@@ -163,7 +164,7 @@ function Workbench({ tool, app, about, session }: { tool: string; app?: StudioAp
       {off && <p className="rounded-lg bg-accent-dim p-3 text-sm">This tool is switched off.{session.owner && <> Turn it on in the <Link href="/admin/templates" className="underline">dashboard</Link>.</>}</p>}
       {cloudList.error && <p className="text-sm text-bad">The OpenRouter models couldn't load: {cloudList.error.message}</p>}
       {model && <p className="text-sm text-dim">Your prompt and pictures go to OpenRouter, and each result costs credit. <a href={`https://openrouter.ai/${model.id}`} target="_blank" rel="noreferrer" className="underline">See the price</a></p>}
-      {!session.owner && GATE[session.gate] && <p className="text-sm text-dim">{GATE[session.gate]}</p>}
+      {!session.owner && GATE[rule] && <p className="text-sm text-dim">{GATE[rule]}</p>}
     </>
   );
   const promptBox = text && <textarea id="words" aria-label={text.label} aria-describedby={asked && missing ? "missing" : undefined} rows={dock ? 2 : 4} maxLength={text.max ?? 3000} placeholder={text.example} value={prompt} onChange={(e) => setPrompt(e.target.value)} onKeyDown={(e) => { if (dock && e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e); }}

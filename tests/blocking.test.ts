@@ -106,6 +106,7 @@ describe("blocking a user", () => {
 
   it("lists the newest jobs first in the history", async () => {
     const newest = (await submit()).data.job.id;
+    assert.equal(await finished(newest), "completed");
     const res = await fetch(`${gate.url}/admin/api/jobs`, { headers });
     const body = (await res.json()) as { data: { jobs: Array<{ id: string }> } };
     assert.equal(body.data.jobs[0].id, newest);

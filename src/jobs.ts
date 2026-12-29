@@ -64,7 +64,10 @@ export function createJobService(opts: {
     reloadTemplates() {
       templates = loadTemplates(opts.env.workflowsDir, opts.db);
     },
-    submit(user, body, idempotencyKey, options = {}) {
+    submit(sender, body, idempotencyKey, options = {}) {
+      // Read again, because the owner may have changed this person's settings while the request was still arriving.
+      const user = opts.db.getUser(sender.id);
+      if (!user) throw new GateError("UNAUTHORIZED", "This account no longer exists", 401);
       requireUnblocked(user);
       if (body.workflow !== undefined) {
         throw new GateError("VALIDATION_ERROR", "Raw workflow JSON is not accepted. Send template + params.", 400);
@@ -85,7 +88,7 @@ export function createJobService(opts: {
       const decision = evaluateMode(config);
       const disposition: ReturnType<typeof submissionDisposition> = options.owner
         ? submissionDisposition("open", true)
-        : submissionDisposition(decision.effectiveMode, decision.inWindow);
+        : submissionDisposition(decision.effectiveMode, decision.inWindow, user.askFirst);
       if (!disposition.accept) {
         opts.db.addLog(user.id, null, "rejected_closed", decision.reason);
         throw new GateError("GATE_CLOSED", `The gate is closed. ${decision.reason}`, 403);
@@ -183,14 +186,10 @@ export function createJobService(opts: {
     tickHours() {
       const config = opts.getConfig();
       const decision = evaluateMode(config);
-      if (decision.effectiveMode === "open") {
-        for (const job of opts.db.listJobs({ status: "pending" })) service.approve(job.id);
-        return;
-      }
-      if (decision.effectiveMode !== "hours" || !decision.inWindow) return;
-      for (const job of opts.db.listJobs({ status: "pending" })) {
-        if (job.holdReason === "hours") service.approve(job.id);
-      }
+      const open = decision.effectiveMode === "open";
+      if (!open && (decision.effectiveMode !== "hours" || !decision.inWindow)) return;
+      // Someone set to "Ask me" always waits for the owner. Once that is off, their jobs follow the gate again.
+      for (const id of opts.db.releasableJobs(open)) service.approve(id);
     },
     publicJob(job, includeParams = false) {
       const outputs = opts.db.listOutputs(job.id).map((o) => ({

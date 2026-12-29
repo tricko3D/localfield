@@ -15,6 +15,7 @@ const user: UserRecord = {
   rateLimitPerHour: 10,
   maxResolution: null,
   disabled: false,
+  askFirst: false,
   createdAt: new Date().toISOString(),
 };
 

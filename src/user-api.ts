@@ -63,13 +63,14 @@ export interface UserApiDeps {
   cloud: OpenRouter;
 }
 
-export async function receiveUpload(c: Context, deps: Pick<UserApiDeps, "env" | "config">, user: UserRecord): Promise<Response> {
+export async function receiveUpload(c: Context, deps: Pick<UserApiDeps, "db" | "env" | "config">, user: UserRecord): Promise<Response> {
   requireUnblocked(user);
   const max = deps.config.get().limits.maxInputImageBytes;
   if (Number(c.req.header("content-length") || 0) > max) throw new GateError("PAYLOAD_TOO_LARGE", `Image exceeds ${max} bytes`, 413);
   const bytes = Buffer.from(await c.req.arrayBuffer());
   if (bytes.length > max) throw new GateError("PAYLOAD_TOO_LARGE", `Image exceeds ${max} bytes`, 413);
   await checkFrames(bytes);
+  requireUnblocked(deps.db.getUser(user.id) ?? user); // it may have changed while the picture was arriving
   return c.json(okBody({ image: saveUpload(deps.env.outputsDir, user.id, bytes, max) }), 201);
 }
 
@@ -110,7 +111,7 @@ export function createUserApi(deps: UserApiDeps, identify: (c: Context) => Promi
     const { user, owner } = c.get("caller");
     return c.json(
       okBody({
-        user: { id: user.id, name: user.name, login: user.login, dailyQuota: user.dailyQuota, rateLimitPerHour: user.rateLimitPerHour, blocked: user.disabled },
+        user: { id: user.id, name: user.name, login: user.login, dailyQuota: user.dailyQuota, rateLimitPerHour: user.rateLimitPerHour, blocked: user.disabled, askFirst: user.askFirst },
         owner,
         gate: evaluateMode(config.get()),
       }),
@@ -186,8 +187,9 @@ export function createUserApi(deps: UserApiDeps, identify: (c: Context) => Promi
   api.get("/cast", (c) => c.json(okBody({ cast: cast.list(c.get("caller").user.id) })));
   api.post("/cast", async (c) => {
     const { user } = c.get("caller");
-    requireUnblocked(user);
-    return c.json(okBody({ member: cast.add(user.id, await c.req.json().catch(() => null)) }), 201);
+    const body = await c.req.json().catch(() => null);
+    requireUnblocked(db.getUser(user.id) ?? user);
+    return c.json(okBody({ member: cast.add(user.id, body) }), 201);
   });
   api.get("/cast/:id/:index", (c) => {
     const bytes = cast.picture(c.get("caller").user.id, `cast:${c.req.param("id")}/${c.req.param("index")}`);

@@ -16,8 +16,10 @@ export interface Status {
   concurrency: number;
   cardTakenBy: string | null;
   waitingPeople: number;
+  counts: { pending: number };
 }
-export interface User { id: string; name: string; login: string; owner: boolean; dailyQuota: number; rateLimitPerHour: number; disabled: boolean; apps: Array<{ id: string; app: string; createdAt: number }> }
+export interface User { id: string; name: string; login: string; owner: boolean; dailyQuota: number; rateLimitPerHour: number; disabled: boolean; askFirst: boolean; apps: Array<{ id: string; app: string; createdAt: number }> }
+export interface QueueData { running: OwnerJob[]; line: OwnerJob[]; lineTotal: number; waiting: Array<{ user: User | null; count: number; newest: string }> }
 export type OwnerJob = Job & { inputs: string[]; user: User | null };
 
 /** Keys start with "admin", so one refresh after a change updates the whole dashboard. */

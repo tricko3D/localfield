@@ -26,10 +26,16 @@ function Person({ user }: { user: User }) {
   return (
     <li className="panel space-y-5 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><div className="flex items-center gap-2"><h2>{user.name}</h2><Tag tone={user.disabled ? "bad" : "good"}>{user.disabled ? "Blocked" : "Can start jobs"}</Tag></div><p className="text-sm text-dim">{user.owner ? "You" : user.login.replace(/@github$/, " on GitHub")}</p></div>
+        <div><div className="flex items-center gap-2"><h2>{user.name}</h2><Tag tone={user.disabled ? "bad" : user.askFirst ? "warn" : "good"}>{user.disabled ? "Blocked" : user.askFirst ? "Asks you first" : "Can start jobs"}</Tag></div><p className="text-sm text-dim">{user.owner ? "You" : user.login.replace(/@github$/, " on GitHub")}</p></div>
         {!user.owner && <Button tone={user.disabled ? "main" : "risk"} disabled={patch.isPending} onClick={() => patch.mutate({ body: { disabled: !user.disabled }, done: `${user.name} is ${user.disabled ? "unblocked" : "blocked"}` })}>{user.disabled ? "Unblock" : "Block"} {user.name}</Button>}
       </div>
       {user.disabled && <p className="rounded-lg bg-accent-dim p-3 text-sm">New jobs are refused and waiting ones are on hold. Their apps, limits and finished files are kept.</p>}
+      {!user.owner && (
+        <label className="flex max-w-prose items-start gap-3 text-sm">
+          <input type="checkbox" className="mt-0.5 size-4 accent-accent" checked={user.askFirst} disabled={patch.isPending} onChange={(e) => patch.mutate({ body: { askFirst: e.target.checked }, done: e.target.checked ? `${user.name}'s new jobs wait for you` : `${user.name}'s jobs follow the gate again` })} />
+          <span><strong>Ask me</strong><span className="block text-dim">New jobs from {user.name} wait in the queue until you approve them, even while the gate is open. Jobs you already approved, or that were already in line, still run. When you turn this off, waiting jobs follow the gate again.</span></span>
+        </label>
+      )}
       {!user.owner && <form className="flex flex-wrap items-end gap-x-8 gap-y-4" onSubmit={(e) => { e.preventDefault(); patch.mutate({ body: { rateLimitPerHour: hour, dailyQuota: day }, done: "Limits saved" }); }}>
         <Limit name="hour" label="Jobs per hour" value={hour} onChange={setHour} />
         <Limit name="day" label="Jobs per day" value={day} onChange={setDay} />

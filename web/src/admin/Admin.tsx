@@ -47,12 +47,13 @@ function Gate({ big }: { big: boolean }) {
 export default function Admin() {
   const [path] = useLocation();
   const signOut = useSignOut();
-  const waiting = useStatus().data?.waitingPeople;
+  const status = useStatus().data;
+  const waiting: Record<string, number | undefined> = { people: status?.waitingPeople, queue: status?.counts.pending };
   const page = PAGES.find(([id]) => path === `/admin/${id}`);
   useEffect(() => { document.title = `${page?.[1] ?? "Dashboard"} | LocalField`; }, [page]);
   const links = PAGES.map(([id, name]) => ({
     href: `/admin/${id}`,
-    name: <>{name}{id === "people" && waiting ? <span className="ml-1.5 rounded-full bg-accent px-1.5 text-xs font-bold text-ink">{waiting}</span> : null}</>,
+    name: <>{name}{waiting[id] ? <span className="ml-1.5 rounded-full bg-accent px-1.5 text-xs font-bold text-ink">{waiting[id]}<span className="sr-only"> waiting</span></span> : null}</>,
   }));
   return (
     <div className="min-h-dvh pb-16">

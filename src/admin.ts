@@ -52,6 +52,7 @@ export function createAdmin(opts: {
     await next();
   });
 
+  const rows = (c: Context, usual: number) => Math.min(Math.max(Math.trunc(Number(c.req.query("rows"))) || usual, 1), 1000);
   const ownerJob = (job: JobRecord) => ({
     ...opts.jobs.publicJob(job, true),
     inputs: opts.db.inputNames(job.id),
@@ -140,24 +141,39 @@ export function createAdmin(opts: {
         cardTakenBy: launcher.holdsCard(),
         waitingPeople: login.requests().length,
         counts: {
-          pending: opts.db.listJobs({ status: "pending" }).length,
-          approved: opts.db.listJobs({ status: "approved" }).length,
-          running: opts.db.listJobs({ status: "running" }).length,
+          pending: opts.db.countJobs("pending"),
+          approved: opts.db.countJobs("approved"),
+          running: opts.db.countJobs("running"),
         },
       }),
     );
   });
 
   admin.get("/api/queue", (c) => {
-    const jobs = opts.db
-      .listJobs({ status: ["pending", "approved", "running"], limit: 200 })
-      .map(ownerJob);
-    return c.json(okBody({ jobs }));
+    const { db } = opts;
+    return c.json(
+      okBody({
+        running: db.listJobs({ status: "running" }).map(ownerJob),
+        line: db.listJobs({ status: "approved", limit: rows(c, 50) }).map(ownerJob),
+        lineTotal: db.countJobs("approved"),
+        waiting: db.waitingByPerson().map(({ userId, ...w }) => ({ ...w, user: db.getUser(userId) })),
+      }),
+    );
+  });
+  // One person can have hundreds of jobs waiting, so each person's are loaded and answered on their own.
+  admin.get("/api/waiting/:user", (c) => c.json(okBody({ jobs: opts.db.listJobs({ userId: c.req.param("user"), status: "pending", limit: rows(c, 3) }).map(ownerJob) })));
+  admin.post("/api/waiting/:user", async (c) => {
+    const { approve, sentUntil } = await body(c);
+    if (typeof approve !== "boolean" || typeof sentUntil !== "string") throw new GateError("VALIDATION_ERROR", "Say whether to approve, and up to which job", 400);
+    // Only what the owner had on screen. Jobs sent since then stay waiting.
+    const ids = opts.db.waitingJobs(c.req.param("user"), sentUntil);
+    for (const id of ids) approve ? opts.jobs.approve(id) : opts.jobs.reject(id, "Rejected by the owner");
+    return c.json(okBody({ answered: ids.length }));
   });
 
   admin.get("/api/jobs", (c) => {
     const userId = c.req.query("userId") || undefined;
-    const jobs = opts.db.listJobs({ userId, limit: 200, newestFirst: true }).map(ownerJob);
+    const jobs = opts.db.listJobs({ userId, status: ["completed", "failed", "rejected", "cancelled"], limit: 200, newestFirst: true }).map(ownerJob);
     return c.json(okBody({ jobs }));
   });
 
@@ -226,6 +242,7 @@ export function createAdmin(opts: {
       ...parseUserLimits(body),
       maxResolution: body.maxResolution === undefined ? undefined : (body.maxResolution as number | null),
       disabled: typeof body.disabled === "boolean" ? body.disabled : undefined,
+      askFirst: typeof body.askFirst === "boolean" ? body.askFirst : undefined,
     });
     return c.json(okBody({ user }));
   });

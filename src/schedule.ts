@@ -86,11 +86,16 @@ export function evaluateMode(config: GateConfigFile, now = new Date()): ModeDeci
   };
 }
 
-export function submissionDisposition(mode: Mode, inWindow: boolean): {
+export function submissionDisposition(mode: Mode, inWindow: boolean, askFirst = false): {
   accept: boolean;
   status: "pending" | "approved" | "rejected";
-  holdReason: "manual" | "hours" | null;
+  holdReason: "manual" | "hours" | "person" | null;
 } {
+  if (askFirst) {
+    // The stricter of the gate and the person's own setting counts.
+    const gate = submissionDisposition(mode, inWindow);
+    return gate.status === "approved" ? { accept: true, status: "pending", holdReason: "person" } : gate;
+  }
   if (mode === "closed") return { accept: false, status: "rejected", holdReason: null };
   if (mode === "open") return { accept: true, status: "approved", holdReason: null };
   if (mode === "manual") return { accept: true, status: "pending", holdReason: "manual" };

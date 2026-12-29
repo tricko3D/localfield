@@ -3,7 +3,7 @@ import { api, isBusy, useAction } from "../api.ts";
 import { jobName, kind, Media, STATUS } from "../media.tsx";
 import { Link } from "wouter";
 import { Button, button, Dialog, Loading, Notice, Tag, when } from "../ui.tsx";
-import { useAdmin, type OwnerJob } from "./data.ts";
+import { useAdmin, type OwnerJob, type QueueData, type User } from "./data.ts";
 
 function JobRow({ job, move }: { job: OwnerJob; move?: { up?: () => void; down?: () => void } }) {
   const [confirming, setConfirming] = useState(false);
@@ -14,7 +14,7 @@ function JobRow({ job, move }: { job: OwnerJob; move?: { up?: () => void; down?:
   }, ["admin"]);
   const name = job.user?.name ?? "Unknown user";
   const held = job.user?.disabled && ["pending", "approved"].includes(job.status);
-  const [label, tone] = held ? (["Held", "bad"] as const) : job.status === "pending" ? (["Needs approval", "warn"] as const) : STATUS[job.status];
+  const [label, tone] = held ? (["Held", "bad"] as const) : job.status === "pending" ? ([job.holdReason === "hours" ? "Held until opening hours" : "Needs approval", "warn"] as const) : STATUS[job.status];
   const input = (n: string) => `/admin/api/jobs/${job.id}/inputs/${encodeURIComponent(n)}`;
   return (
     <li className="space-y-3 p-4">
@@ -77,24 +77,60 @@ function Latest() {
 
 const List = ({ children }: { children: React.ReactNode }) => <ul className="panel divide-y divide-line">{children}</ul>;
 
+/** One person's jobs that wait for an answer, with one for all of them at once. */
+function Waiting({ user, count, newest }: { user: User; count: number; newest: string }) {
+  const [rows, setRows] = useState(3);
+  const [asking, setAsking] = useState<{ approve: boolean; count: number; sentUntil: string } | null>(null);
+  const jobs = useAdmin<{ jobs: OwnerJob[] }>(`/waiting/${user.id}?rows=${rows}`, 2000).data?.jobs;
+  const answer = useAction(async ({ approve, sentUntil }: { approve: boolean; sentUntil: string }) => {
+    const { answered } = await api<{ answered: number }>(`/admin/api/waiting/${user.id}`, "POST", { approve, sentUntil });
+    setAsking(null);
+    return `${answered} ${answered === 1 ? "job" : "jobs"} ${approve ? "approved" : "rejected"}`;
+  }, ["admin"]);
+  const ask = (approve: boolean) => () => setAsking({ approve, count, sentUntil: newest });
+  return (
+    <li>
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+        <h3>{user.name} <span className="font-normal text-dim">{count} {count === 1 ? "job" : "jobs"} waiting</span></h3>
+        {count > 1 && <div className="flex flex-wrap gap-2"><Button onClick={ask(false)}>Reject all</Button><Button onClick={ask(true)}>Approve all</Button></div>}
+      </div>
+      {jobs ? <ul className="divide-y divide-line border-t border-line">{jobs.map((j) => <JobRow key={j.id} job={j} />)}</ul> : <Loading />}
+      {jobs && count > jobs.length && <Button tone="quiet" className="m-2" onClick={() => setRows(rows + 20)}>Show more of {user.name}'s jobs</Button>}
+      {asking && (
+        <Dialog title={`${asking.approve ? "Approve" : "Reject"} ${asking.count} jobs from ${user.name}?`} onClose={() => setAsking(null)}>
+          <p className="mb-5 text-dim">{asking.approve ? "They go in line and run one after another." : "They won't run. The person has to send them again."} Jobs that arrive after you opened this stay waiting.</p>
+          <Button tone={asking.approve ? "main" : "risk"} className="w-full" busy={answer.isPending} onClick={() => answer.mutate(asking)}>{asking.approve ? "Approve" : "Reject"} {asking.count} jobs</Button>
+        </Dialog>
+      )}
+    </li>
+  );
+}
+
 export function Queue() {
-  const { data, error } = useAdmin<{ jobs: OwnerJob[] }>("/queue", 2000);
+  const [rows, setRows] = useState(50);
+  const { data, error } = useAdmin<QueueData>(`/queue?rows=${rows}`, 2000);
   const reorder = useAction(async (ids: string[]) => { await api("/admin/api/jobs/reorder", "POST", { ids }); }, ["admin"]);
   if (error) return <Notice title="The queue couldn't load">{error.message}</Notice>;
   if (!data) return <Loading />;
-  const running = data.jobs.filter((j) => j.status === "running");
-  const waiting = data.jobs.filter((j) => j.status !== "running");
+  const { running, line, lineTotal, waiting } = data;
   const swap = (a: number, b: number) => () => {
-    const ids = waiting.map((j) => j.id);
+    const ids = line.map((j) => j.id);
     [ids[a], ids[b]] = [ids[b], ids[a]];
     reorder.mutate([...running.map((j) => j.id), ...ids]);
   };
   return (
     <div className="space-y-12">
       <h1 className="sr-only">Queue</h1>
-      {!data.jobs.length && <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6"><p className="text-lg">Nothing is waiting. New jobs from you and your friends show up here.</p><Link href="/create" className={button("main")}>Make something</Link></div>}
+      {!running.length && !line.length && !waiting.length && <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6"><p className="text-lg">Nothing is waiting. New jobs from you and your friends show up here.</p><Link href="/create" className={button("main")}>Make something</Link></div>}
       {running.length > 0 && <section><h2 className="mb-3">Running now</h2><List>{running.map((j) => <JobRow key={j.id} job={j} />)}</List></section>}
-      {waiting.length > 0 && <section><h2 className="mb-3">Up next</h2><List>{waiting.map((j, i) => <JobRow key={j.id} job={j} move={{ up: i ? swap(i, i - 1) : undefined, down: i < waiting.length - 1 ? swap(i, i + 1) : undefined }} />)}</List></section>}
+      {waiting.length > 0 && <section><h2 className="mb-3">Waiting for approval</h2><List>{waiting.map((w) => w.user && <Waiting key={w.user.id} user={w.user} count={w.count} newest={w.newest} />)}</List></section>}
+      {line.length > 0 && (
+        <section>
+          <h2 className="mb-3">Up next{lineTotal > line.length && <span className="font-normal text-dim"> {line.length} of {lineTotal}</span>}</h2>
+          <List>{line.map((j, i) => <JobRow key={j.id} job={j} move={{ up: i ? swap(i, i - 1) : undefined, down: i < line.length - 1 ? swap(i, i + 1) : undefined }} />)}</List>
+          {lineTotal > line.length && <Button className="mt-3" onClick={() => setRows(rows + 100)}>Show more</Button>}
+        </section>
+      )}
       <Latest />
     </div>
   );

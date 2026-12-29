@@ -29,7 +29,7 @@ export interface GateDb {
   }): UserRecord;
   updateUser(
     id: string,
-    patch: Partial<Pick<UserRecord, "name" | "discordId" | "dailyQuota" | "rateLimitPerHour" | "maxResolution" | "disabled" | "login">>,
+    patch: Partial<Pick<UserRecord, "name" | "discordId" | "dailyQuota" | "rateLimitPerHour" | "maxResolution" | "disabled" | "askFirst" | "login">>,
   ): UserRecord;
   issueKey(userId: string, label: string): { key: ApiKeyRecord; plaintext: string };
   listKeys(userId?: string): ApiKeyRecord[];
@@ -69,6 +69,12 @@ export interface GateDb {
   }>;
   /** Cloud jobs wait in a line of their own, so they never hold up the GPU. */
   nextRunnableJob(cloud?: boolean): JobRecord | null;
+  countJobs(...status: JobStatus[]): number;
+  /** The waiting jobs the gate may start by itself: all of them when it is open, or those held for opening hours. */
+  releasableJobs(open: boolean): string[];
+  /** How many jobs each person has waiting, and when the newest was sent. Whoever waits longest comes first. */
+  waitingByPerson(): Array<{ userId: string; count: number; newest: string }>;
+  waitingJobs(userId: string, sentUntil: string): string[];
   countJobsSince(userId: string, iso: string): number;
   recordRateEvent(userId: string): void;
   countRateEventsSince(userId: string, iso: string): number;
@@ -116,6 +122,7 @@ function asUser(row: Record<string, unknown>): UserRecord {
     rateLimitPerHour: Number(row.rate_limit_per_hour),
     maxResolution: row.max_resolution == null ? null : Number(row.max_resolution),
     disabled: Boolean(row.disabled),
+    askFirst: Boolean(row.ask_first),
     createdAt: String(row.created_at),
   };
 }
@@ -150,6 +157,7 @@ export function openDatabase(path: string): GateDb {
   raw.exec("PRAGMA foreign_keys = ON");
   const userColumns = raw.prepare("PRAGMA table_info(users)").all() as Array<{ name: string }>;
   if (userColumns.some((c) => c.name === "tailscale_login")) raw.exec("ALTER TABLE users RENAME COLUMN tailscale_login TO login");
+  if (userColumns.length && !userColumns.some((c) => c.name === "ask_first")) raw.exec("ALTER TABLE users ADD COLUMN ask_first INTEGER NOT NULL DEFAULT 0");
   raw.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY,
@@ -160,6 +168,7 @@ export function openDatabase(path: string): GateDb {
       rate_limit_per_hour INTEGER NOT NULL,
       max_resolution INTEGER,
       disabled INTEGER NOT NULL DEFAULT 0,
+      ask_first INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS api_keys (
@@ -284,6 +293,7 @@ export function openDatabase(path: string): GateDb {
         rateLimitPerHour: input.rateLimitPerHour,
         maxResolution: input.maxResolution ?? null,
         disabled: false,
+        askFirst: false,
         createdAt: nowIso(),
       };
       raw.prepare(
@@ -308,7 +318,7 @@ export function openDatabase(path: string): GateDb {
       const given = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined));
       const next = { ...current, ...given };
       raw.prepare(
-        `UPDATE users SET name=?, login=?, discord_id=?, daily_quota=?, rate_limit_per_hour=?, max_resolution=?, disabled=? WHERE id=?`,
+        `UPDATE users SET name=?, login=?, discord_id=?, daily_quota=?, rate_limit_per_hour=?, max_resolution=?, disabled=?, ask_first=? WHERE id=?`,
       ).run(
         next.name,
         next.login,
@@ -317,6 +327,7 @@ export function openDatabase(path: string): GateDb {
         next.rateLimitPerHour,
         next.maxResolution,
         next.disabled ? 1 : 0,
+        next.askFirst ? 1 : 0,
         id,
       );
       return db.getUser(id)!;
@@ -445,6 +456,26 @@ export function openDatabase(path: string): GateDb {
         )
         .get(cloud ? 1 : 0) as Record<string, unknown> | undefined;
       return row ? asJob(row) : null;
+    },
+    countJobs(...status) {
+      return Number((raw.prepare(`SELECT count(*) AS n FROM jobs WHERE status IN (${status.map(() => "?").join(",")})`).get(...status) as { n: number }).n);
+    },
+    releasableJobs(open) {
+      return (raw
+        .prepare(
+          `SELECT jobs.id FROM jobs JOIN users ON users.id = jobs.user_id
+           WHERE jobs.status = 'pending' AND users.ask_first = 0 AND (? OR jobs.hold_reason IN ('hours', 'person'))
+           ORDER BY jobs.queue_position ASC, jobs.created_at ASC`,
+        )
+        .all(open ? 1 : 0) as Array<{ id: string }>).map((r) => r.id);
+    },
+    waitingByPerson() {
+      return (raw
+        .prepare("SELECT user_id AS userId, count(*) AS count, max(created_at) AS newest FROM jobs WHERE status = 'pending' GROUP BY user_id ORDER BY min(created_at)")
+        .all() as Array<{ userId: string; count: number; newest: string }>).map((r) => ({ ...r }));
+    },
+    waitingJobs(userId, sentUntil) {
+      return (raw.prepare("SELECT id FROM jobs WHERE status = 'pending' AND user_id = ? AND created_at <= ? ORDER BY queue_position ASC, created_at ASC").all(userId, sentUntil) as Array<{ id: string }>).map((r) => r.id);
     },
     updateJob(id, patch) {
       const current = db.getJob(id);

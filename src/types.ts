@@ -23,7 +23,8 @@ export const JOB_STATUSES = [
 ] as const;
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
-export type HoldReason = "manual" | "hours" | null;
+/** "person" is for someone whose jobs always wait for the owner. */
+export type HoldReason = "manual" | "hours" | "person" | null;
 
 export interface TimeWindow {
   start: string;
@@ -84,6 +85,8 @@ export interface UserRecord {
   rateLimitPerHour: number;
   maxResolution: number | null;
   disabled: boolean;
+  /** Their jobs wait for the owner's approval, also while the gate is open. */
+  askFirst: boolean;
   createdAt: string;
 }
 

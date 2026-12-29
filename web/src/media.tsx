@@ -39,7 +39,7 @@ export function Media({ job, file, base, full = false }: { job: Job; file: Outpu
 
 function Pending({ job }: { job: Job }) {
   const cancel = useAction(async () => { await api(`/api/app/jobs/${job.id}/cancel`, "POST"); }, ["jobs"]);
-  const [label, tone] = STATUS[job.status];
+  const [label, tone] = job.status === "pending" && job.holdReason === "hours" ? (["Waiting for opening hours", "warn"] as const) : STATUS[job.status];
   return (
     <div className="flex size-full flex-col justify-between gap-3 p-3 sm:p-4">
       <div className="space-y-2">

@@ -135,6 +135,8 @@ Tell them the address only works while this PC is on, awake and running LocalFie
 
 In **Dashboard, People, Invite someone**, they make a link and send it. The friend opens it, signs in with GitHub, and is in. Each link works once, for a week.
 
+To approve every job of one person, tick **Ask me** under their name on the same page. Their jobs then wait in **Queue**.
+
 Finish by telling them: where the dashboard is, that they can block anyone or close the studio there at any time, and how to update (`git pull`, `npm install`, `npm run build:web`, then restart LocalField).
 
 ## If something goes wrong
@@ -142,7 +144,7 @@ Finish by telling them: where the dashboard is, that they can block anyone or cl
 | What you see | What to do |
 | --- | --- |
 | A tool says it's switched off | `npm run check`, get what's missing, then `npm run models -- match` and reload the templates in the dashboard |
-| Jobs stay in line | ComfyUI isn't running, or the studio's rule is set to approve each job. See Health and Queue in the dashboard |
+| Jobs stay in line | ComfyUI isn't running, or the studio's rule or the person's **Ask me** setting wants each job approved. See Health and Queue in the dashboard |
 | Out of memory | Close other programs that use the graphics card. Use draft quality |
 | GitHub says the redirect doesn't match | The callback in the GitHub app must be exactly `https://<address>/api/auth/callback/github` |
 | The public address shows a Cloudflare error | LocalField or `cloudflared` isn't running on the PC |

@@ -102,8 +102,9 @@ export function createSiteApi(opts: {
         state: "member",
         name: person.user.name,
         blocked: person.user.disabled,
+        askFirst: person.user.askFirst,
         gate: evaluateMode(opts.config.get()).effectiveMode,
-        queue: db.listJobs({ status: ["approved", "running"], limit: 200 }).length,
+        queue: db.countJobs("approved", "running"),
         tools: Object.fromEntries(opts.jobTemplates().filter((t) => person.owner || !isRemote(t.manifest.name)).map((t) => [t.manifest.name, t.enabled])),
       }),
     );

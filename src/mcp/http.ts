@@ -14,6 +14,7 @@ interface Job {
   id: string;
   template: string;
   status: string;
+  holdReason: string | null;
   promptPreview: string;
   progress: number;
   progressLabel: string;
@@ -44,6 +45,7 @@ export async function handleMcp(request: Request, call: GateCall, baseUrl: strin
     job_id: job.id,
     status: job.status,
     about: job.promptPreview,
+    ...(job.status === "pending" ? { waiting_for: job.holdReason === "hours" ? "The studio's opening hours" : "The owner's approval. Tell the person, and check again later instead of sending it again." } : {}),
     ...(job.status === "running" ? { progress: job.progressLabel } : {}),
     ...(job.error || job.rejectReason ? { problem: job.error ?? job.rejectReason } : {}),
     ...(job.outputs.length ? { files: job.outputs.map((o) => `job:${job.id}/${o.filename}`) } : {}),
@@ -143,7 +145,7 @@ export async function handleMcp(request: Request, call: GateCall, baseUrl: strin
   server.registerTool(
     "wait_for_results",
     {
-      description: "Wait up to 50 seconds for jobs, then show finished pictures and give download commands. Call again with the ids still in 'waiting'. 'pending' means the owner has to approve it.",
+      description: "Wait up to 50 seconds for jobs, then show finished pictures and give download commands. Call again with the ids still in 'waiting'. 'pending' means it hasn't started, and 'waiting_for' says why.",
       inputSchema: { job_ids: z.array(z.string()).min(1).max(9) },
     },
     async ({ job_ids }) => {
