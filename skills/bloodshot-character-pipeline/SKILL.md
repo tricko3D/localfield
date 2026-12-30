@@ -28,12 +28,12 @@ Then read `skills/bloodshot/SKILL.md` there. For what each system needs, see its
 
 ## 1. Core Rules & Hard Constraints
 
-1. **Read-only upstream repos**: Never modify upstream Bloodshot, kit, or reference folders. Copy only `workspace.blood`, `pkg/`, and `src/` (~24 MB) once into `<work_root>/_ws/`, remove `"tools"` from `workspace.blood`, keep `copper_relay.blood` and `celadon.blood` in `_ws/src/examples/flagship/`, and set `BLOOD_CACHE_DIR=<work_root>/_cache` (strictly *outside* `_ws/`).
+1. **Read-only upstream repos**: Never modify the Bloodshot repo or the folders with the designs. Copy only `workspace.blood`, `pkg/`, and `src/` (~24 MB) once into `<work_root>/_ws/`, remove `"tools"` from `workspace.blood`, keep `copper_relay.blood` and `celadon.blood` in `_ws/src/examples/flagship/`, and set `BLOOD_CACHE_DIR=<work_root>/_cache` (strictly *outside* `_ws/`).
 2. **Never cheat the match**:
    - **Painting**: Never project, sample, or copy pixels from reference PNGs onto the mesh. Every gradient, crevice warmth, vein, pore, stitch, weave, and pattern must be pure procedural math in 3D/UV space.
    - **QA**: Never raise a score by moving a locked camera, changing focal length/lighting, cropping, editing reference masks, or hiding a defect.
    - **Honesty**: Never claim something was checked if you did not inspect the render or measure the number. If metrics improve while the picture looks worse, trust the picture and revert.
-3. **Thermal & disk hygiene (macOS)**: Run **one** heavy build or render at a time. Keep working stills ~700 px; never render video. Delete compiled binaries (`*.bin`) and scratch `model.glb` / temp PNGs after each character finishes.
+3. **Heat & disk space**: Run **one** heavy build or render at a time. Keep working stills ~700 px; don't render video unless the person asks for it. Delete compiled binaries (`*.bin`) and scratch `model.glb` / temp PNGs after each character finishes.
 4. **Local files only**: Deliver the model (FBX or GLB), 2048 px textures, and `joints.json`. Do not open the game engine or upload anything unless the user asks.
 5. **100% design fidelity**: Match proportions, silhouette, colors, clothing folds, muscles, fingers, toes, and expression. Add nothing (no invented noses/props), leave nothing out, redesign nothing. No baked directional shadows or highlights in `Color.png`.
 
@@ -135,11 +135,16 @@ Never settle for 1-pixel flat color swatches on hero characters.
 
 Install once: `python3 -m pip install --user --break-system-packages opencv-python numpy scipy`.
 
+### The two scripts
+This skill doesn't include them. Write both in `<char_dir>/qa/` before Round 00, then keep them unchanged for all rounds so the numbers stay comparable:
+- `qa_render.py <round> [--held-back]` runs in Blender. It loads the exported model with its textures and renders the views in `cameras.json`, plus the normal, depth, and isolated-part passes. It renders the held-back views only with `--held-back`.
+- `qa_analyze.py <round> [<previous round>]` runs in Python. It compares the renders with `refs_frozen/`, then writes `metrics.json`, `diagnostic_sheet.jpg`, and `defect_crops.jpg`, with the change since the previous round.
+
 ### Setup & Locking (Round 00 — Before Any Edits)
 1. Save every round in `<char_dir>/qa/round_NN/`: `renders/`, `diagnostic_sheet.jpg`, `defect_crops.jpg`, `metrics.json`, `mesh_check.json`, and `note.md`.
 2. **Reference angle inventory**: List the exact angle of each reference (`front`, `tq`, optional `face`). Only score renders against references from the **same angle**. For angles with no reference (`side`, `back`), set `"reference": null` and check only for regressions against the previous round.
 3. **Freeze `qa/cameras.json` & `qa/refs_frozen/`**:
-   - Match working camera distance, focal length (`~60–64 mm`), yaw, elevation, resolution, and neutral 3-point lighting to the references once on Round 00, then freeze them.
+   - Match working camera distance, focal length (fit it for each reference, since two views of the same design can need different lenses), yaw, elevation, resolution, and neutral 3-point lighting to the references once on Round 00, then freeze them.
    - **Mask gotcha**: When filling holes on a black-background reference where the character touches top/bottom borders, pad the inverted mask by `1 px` before `cv2.floodFill` so border-trapped background is never filled as foreground. For light-gray studio references, floodfill from all 4 borders in Lab space and exclude desaturated floor shadow pixels near the bottom.
    - Define **3 held-back views** with different angles and lighting (e.g., low warm 3/4, elevated cool-rim back 3/4, raking-light macro face). **Never render them during iteration.**
 
@@ -180,4 +185,4 @@ Must be true before a character counts as done:
 **Deliver per character in `<work_root>/<character>/`**:
 `export/` (FBX or GLB, textures, `joints.json`), `<film>.blood`, `finish.py`, `sheet.jpg`, `bend_check.jpg`, `mip_check.jpg`, `notes.md`, and `qa/` (`cameras.json`, `qa_render.py`, `qa_analyze.py`, `round_00`..`round_FINAL`).
 
-**Batch orchestration**: Share one `_ws/` + `_cache/`, track progress in `STATUS.md`, run **one character subagent at a time** (e.g., Gemini Neon Medium), pause for user OK after the first hero character, then run the rest sequentially and produce a final overview sheet.
+**Batch orchestration**: Share one `_ws/` + `_cache/`, track progress in `STATUS.md`, build **one character at a time**, pause for user OK after the first hero character, then run the rest sequentially and produce a final overview sheet.
