@@ -12,6 +12,20 @@ metadata:
 
 A complete, deterministic workflow for turning 2D character design sheets into game-ready, rigged, quad-clean Roblox R15 FBX assets using **Bloodshot 0.1.1 / Blood 0.0.23**, **Blender 5.3+**, and **OpenCV + NumPy + SciPy** measured visual QA.
 
+## Before you start
+
+**This skill needs the [Bloodshot skill](https://github.com/anomalyco/bloodshot/blob/v0.1.1/skills/bloodshot/SKILL.md) from [Anomaly](https://github.com/anomalyco/bloodshot)** (MIT license). That one teaches Bloodshot itself, and this one adds the character steps. Its guides point to files in the Bloodshot repo, so get the whole repo. Ask the person before you install anything.
+
+```sh
+git clone --branch v0.1.1 https://github.com/anomalyco/bloodshot
+cd bloodshot
+./scripts/bloodshot setup
+```
+
+Then read `skills/bloodshot/SKILL.md` there. For what each system needs, see its [setup guide](https://github.com/anomalyco/bloodshot/blob/v0.1.1/docs/setup.md). Windows support is experimental.
+
+**Not included here:** the Python helpers `rigging`, `skinlib` and `install`, and each character's `rig.json`. They belong to the project this skill was written for. Without your own versions, section 5 can't be followed as written.
+
 ---
 
 ## 1. Core Rules & Hard Constraints
