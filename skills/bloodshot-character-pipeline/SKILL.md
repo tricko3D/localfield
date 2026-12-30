@@ -1,16 +1,16 @@
 ---
 name: bloodshot-character-pipeline
-description: End-to-end code-first 3D character production pipeline using Bloodshot (Blood 0.0.23), SDF/loft/sweep sculpting, 100% procedural 2048 px PBR texture rasterization (no image projection), Roblox R15 15-part skinning and FBX export, and OpenCV/SciPy measured visual QA with locked cameras, silhouette IoU, contour distance, Lab ΔE heatmaps, normal/depth passes, defect crops, and held-back final views. Use when building, rebuilding, painting, rigging, or visually verifying 3D characters for Roblox games or any reference-matched Bloodshot 3D character.
+description: End-to-end code-first 3D character production pipeline using Bloodshot (Blood 0.0.23), SDF/loft/sweep sculpting, 100% procedural 2048 px PBR texture rasterization (no image projection), rigging and skinning with FBX or glTF export for any engine, and OpenCV/SciPy measured visual QA with locked cameras, silhouette IoU, contour distance, Lab ΔE heatmaps, normal/depth passes, defect crops, and held-back final views. Use when building, rebuilding, painting, rigging, or visually verifying any 3D character in Bloodshot that has to match a design.
 metadata:
   title: "Characters built in code"
   group: "3D"
-  about: "Turns a character design into a rigged Roblox model with Bloodshot and Blender, with painted textures and measured checks against the design."
-  example: "Build this character sheet as a rigged Roblox character in Bloodshot."
+  about: "Turns a character design into a rigged, game-ready 3D model with Bloodshot and Blender, with painted textures and measured checks against the design."
+  example: "Build this character sheet as a rigged 3D character in Bloodshot."
 ---
 
 # Bloodshot Character Pipeline & Measured Visual QA
 
-A complete, deterministic workflow for turning 2D character design sheets into game-ready, rigged, quad-clean Roblox R15 FBX assets using **Bloodshot 0.1.1 / Blood 0.0.23**, **Blender 5.3+**, and **OpenCV + NumPy + SciPy** measured visual QA.
+A complete, deterministic workflow for turning 2D character design sheets into game-ready, rigged, quad-clean 3D characters for any engine using **Bloodshot 0.1.1 / Blood 0.0.23**, **Blender 5.3+**, and **OpenCV + NumPy + SciPy** measured visual QA.
 
 ## Before you start
 
@@ -24,8 +24,6 @@ cd bloodshot
 
 Then read `skills/bloodshot/SKILL.md` there. For what each system needs, see its [setup guide](https://github.com/anomalyco/bloodshot/blob/v0.1.1/docs/setup.md). Windows support is experimental.
 
-**Not included here:** the Python helpers `rigging`, `skinlib` and `install`, and each character's `rig.json`. They belong to the project this skill was written for. Without your own versions, section 5 can't be followed as written.
-
 ---
 
 ## 1. Core Rules & Hard Constraints
@@ -36,16 +34,17 @@ Then read `skills/bloodshot/SKILL.md` there. For what each system needs, see its
    - **QA**: Never raise a score by moving a locked camera, changing focal length/lighting, cropping, editing reference masks, or hiding a defect.
    - **Honesty**: Never claim something was checked if you did not inspect the render or measure the number. If metrics improve while the picture looks worse, trust the picture and revert.
 3. **Thermal & disk hygiene (macOS)**: Run **one** heavy build or render at a time. Keep working stills ~700 px; never render video. Delete compiled binaries (`*.bin`) and scratch `model.glb` / temp PNGs after each character finishes.
-4. **No Roblox Studio / no uploads**: Deliver local FBX, 2048 px textures, `joints.json`, and `SetupRigged.lua` only.
+4. **Local files only**: Deliver the model (FBX or GLB), 2048 px textures, and `joints.json`. Do not open the game engine or upload anything unless the user asks.
 5. **100% design fidelity**: Match proportions, silhouette, colors, clothing folds, muscles, fingers, toes, and expression. Add nothing (no invented noses/props), leave nothing out, redesign nothing. No baked directional shadows or highlights in `Color.png`.
 
 ---
 
 ## 2. Coordinate System & Isolated Build Command
 
-- **Bloodshot**: Right-handed, `1 unit = 1 Roblox stud`, `+Y` up, `+Z` front, `+X` character-left (viewer-right in front view).
+- **Bloodshot**: Right-handed, `1 unit = 1 m`, `+Y` up, `+Z` front, `+X` character-left (viewer-right in front view).
 - **Blender (after glTF import)**: Automatic `+90°` X-rotation maps `(x, y, z)_blood -> (x, -z, y)_blender` (`-Y` front, `+Z` up, `+X` character-left, `det = +1`, winding preserved).
-- **Roblox (`rig.json`)**: `x_blood = -x_roblox`, `y_blood = y_roblox`, `z_blood = -z_roblox`.
+- **Target engine**: Look up its up axis, front axis, and unit before exporting. Convert once, at export, and never by hand in the middle of the pipeline.
+- **Scale**: Fixed distances in this guide, such as `0.008` and `1e-4`, were tuned on characters several units tall. Scale them down for a smaller one.
 
 Compile in the isolated workspace (cold compile ~35s, incremental ~8s):
 
@@ -64,11 +63,12 @@ Expose `FilmParams` (`yaw`, `zoom`, `lift`, `spp`, `export`) so camera previews 
 ## 3. Code-First 3D Sculpting in Blood (`<film>.blood`)
 
 ### Step 1 — Look & Measure
-- Open front design (`raw/<key>.input.png` — **this decides**), three-quarter (`retopo/design/c_<num>_<name>.png`), face close-up (`b_<num>_<name>.png` if present), and `rig/<key>/rig.json`. Use `.npz` / old renders only for back/side proportions, never for broken faces.
+- Open the front design (**this decides**), then the three-quarter view, the face close-up, and any other views you have. Use an older model or render only for back/side proportions, never for broken faces.
+- Agree on the skeleton now: joint positions, bone names, and pose. Save them in `joints.json`, so the sculpt is built on the real joints.
 - Write a parts list in `notes.md`: every piece, color, roughness family, and proportions as shares of total height / head width.
 
 ### Step 2 — Build Order & Geometry Choices
-Build in order: torso/body core → limbs + hands/feet on exact `rig.json` joints → head/face → crown/hair → clothes → small hard parts (glasses, brows, straps, buttons, drawstrings, chains).
+Build in order: torso/body core → limbs + hands/feet on exact `joints.json` joints → head/face → crown/hair → clothes → small hard parts (glasses, brows, straps, buttons, drawstrings, chains).
 
 | Feature | Recommended Bloodshot Builder | Key Rules |
 |---|---|---|
@@ -87,7 +87,7 @@ Build in order: torso/body core → limbs + hands/feet on exact `rig.json` joint
 - **Mirroring**: `mesh_transform(mut m, (Transform3D {}).scaled(-1.0, 1.0, 1.0))` automatically flips triangle winding when `det < 0`.
 - **Blood 0.0.23 syntax**: No `let mut` (pass `mut x` at call site); no Rust `|x|` closures (use `priv fn` or `{ x => ... }`); structs holding `Material3D` cannot derive `Copy` (store `MeshId`/`Map3D` in the rig struct and build `Material3D` inside `expose()`).
 - **Studio preview**: Rotate cyclorama backdrop and 3-point lights by `yaw` so back/3/4 renders are never occluded.
-- **Triangle budget**: Target ~26k–34k tris in Bloodshot so the final split FBX stays `< 36,000` tris (`< 19,000` max on any single part).
+- **Triangle budget**: Set it from the target engine and how close the camera gets. For a hero character, ~26k–34k tris in Bloodshot leaves room to stay `< 36,000` after packaging. Check whether the engine also limits triangles per mesh.
 
 ---
 
@@ -111,21 +111,23 @@ Never settle for 1-pixel flat color swatches on hero characters.
 
 ---
 
-## 5. Roblox R15 15-Part Rigging, Quads & Export (`finish.py`)
+## 5. Rigging, Quads & Export (`finish.py`)
 
-1. **Cleanup & quads (`>= 90%`)**: For each GLB solid (`max(dimensions) < 15`), apply `matrix_world`, run `remove_doubles(1e-4)` + `dissolve_degenerate(1e-5)`, ensure outward winding, assert `0` non-manifold edges, then run UV-preserving `bmesh.ops.join_triangles(bm, faces=bm.faces, angle_face_threshold=1.2, angle_shape_threshold=3.1)`.
-2. **Weights (`<= 4` bones/vertex)**:
-   - Load `old = skinlib.Character(KEY)` (`rig/<key>/rig.json`).
-   - Base transfer via `rigging.transfer(old, points, edges, part_head, torso, held, flow, rounds=14, radius=0.35)`. **Warning**: Check `rig.json` joint heights first — on compact characters `Head` can sit below `UpperArm`, so tag rigid head parts by part ID rather than a blind `z > HEAD_FLOOR` cutoff.
-   - **Armpits & hands**: Blend deep shoulder roots smoothly with the nearest torso vertex; lock hands cleanly to `LeftHand`/`RightHand`.
-   - **Shins & feet**: Lock shoes + feet below ankle to `LeftFoot`/`RightFoot`; give the shin between ankle and knee a real `LowerLeg` weight peak so `LeftLowerLeg_Geo` / `RightLowerLeg_Geo` own real geometry (~1,000 tris) rather than a 24-tri fallback.
+1. **Cleanup & quads (`>= 90%`)**: For each character solid in the GLB (skip backdrop and lights), apply `matrix_world`, run `remove_doubles(1e-4)` + `dissolve_degenerate(1e-5)`, ensure outward winding, assert `0` non-manifold edges, then run UV-preserving `bmesh.ops.join_triangles(bm, faces=bm.faces, angle_face_threshold=1.2, angle_shape_threshold=3.1)`.
+2. **Skeleton**: Build the armature from `joints.json`. Use the bone names, hierarchy, and rest pose the target engine or its animations expect.
+3. **Weights (`<= 4` bones/vertex)**:
+   - Start from Blender's automatic weights, or transfer them from an already rigged character with similar proportions. **Warning**: Check the joint heights first. On compact characters the head joint can sit below the upper arms, so tag rigid head parts by part ID rather than a blind height cutoff.
+   - **Armpits & hands**: Blend deep shoulder roots smoothly with the nearest torso vertex; lock hands cleanly to the hand bones.
+   - **Shins & feet**: Lock shoes + feet below the ankle to the foot bones; give the shin between ankle and knee a real lower-leg weight peak, so knees and ankles bend in the right place.
    - **Rigid loose solids**: Group each disconnected accessory (scales, buttons, buckles, glasses, drawstring) via `connected_components` and assign ONE uniform weight from its anchor vertex on the underlying body/cloth mesh.
-   - **Draped cloth & hems**: Run `rigging.draped(points, w, cloth_and_underneath, part_head, reach=0.22)` so shorts/skirts/jackets and the limbs underneath share one smooth field with zero poke-through in `GaitRun`/`GaitSprint`.
+   - **Draped cloth & hems**: Let shorts/skirts/jackets and the limbs underneath share one smooth weight field, so nothing pokes through when the character runs.
    - Prune to top 4 weights, zero `< 0.02`, normalize rows to `1.0`.
-3. **Export & checks**:
-   - `rigging.split` → `rigging.adopt` → rename all 15 meshes to exact `<Part>_Geo` → `skin.export(character, install/<key>.fbx)` (0.01 `Pirate.fbx` scale) → write `joints.json` and update only this character in `SetupRigged.lua`.
-   - Render `bend_check.jpg` (`idle`, `GaitWalk`, `GaitRun`, `GaitSprint` across 5 angles) and `mip_check.jpg` (`2048`, `256`, `128 px`).
-   - Verify `rigging.seam_check` (`parts: 15`, `largest_weight_gap: 0.0`, `most_bones: 4`) and `install.read_back` (`meshes: 15`, `rigs: [('BeachBoyRig', 17)]`, `uv_layers: [1]`, `most_moved <= 1e-5`).
+4. **Split only if the engine needs it**: If the character must be several meshes, cut along the joints. Both sides of a cut keep identical positions, normals, and weights, or a seam opens when it bends.
+5. **Export & checks**:
+   - Export FBX or GLB in the engine's scale and axes, and write `joints.json` next to it.
+   - Render `bend_check.jpg` (idle, walk, run, and sprint, or extreme test poses if there are no animations, across 5 angles) and `mip_check.jpg` (`2048`, `256`, `128 px`).
+   - **Seam check**: Vertices that share a position across a cut have the same weights (largest gap `0.0`), and no vertex uses more than 4 bones.
+   - **Read-back**: Import the exported file into an empty scene and compare mesh count, bone count, UV layers, and vertex positions (`most_moved <= 1e-5` after undoing the export scale).
 
 ---
 
@@ -168,14 +170,14 @@ Install once: `python3 -m pip install --user --break-system-packages opencv-pyth
 ## 7. Acceptance Checklist & Handoff
 
 Must be true before a character counts as done:
-- `< 36,000` triangles total (`< 19,000` max per part), `>= 90%` quads, `0` welded open edges, `0` welded non-manifold edges, `Y >= 0.0`
-- Exactly `15` parts named `<Part>_Geo`, `17` bones (`BeachBoyRig`), exact `rig.json` joints & scale, `<= 4` weights/vertex
+- Triangles within the agreed budget (total and per mesh), `>= 90%` quads, `0` welded open edges, `0` welded non-manifold edges, `Y >= 0.0`
+- Bone names, joints, scale, and mesh split match what the target engine expects, `<= 4` weights/vertex
 - Single UV layer, `2048 × 2048` `Color`, `Normal`, `Roughness`, `Metalness` (+ `Emissive` if glowing), zero baked shadows
-- `AUDIT`, `SEAMS`, `READBACK` pass; `bend_check.jpg` shows zero tears/clipping across `idle`, `GaitWalk`, `GaitRun`, `GaitSprint`; `mip_check.jpg` keeps eyes sharp at `256` and `128 px`
+- Mesh check, seam check, and read-back pass; `bend_check.jpg` shows zero tears/clipping in every pose; `mip_check.jpg` keeps eyes sharp at `256` and `128 px`
 - Measured QA loop completed (`qa/round_00`..`round_NN`) + 3 held-back views inspected
 - Scratch `*.bin` and `model.glb` deleted; `notes.md` and `STATUS.md` updated
 
-**Deliver per character in `<work_root>/<number>/`**:
-`install/` (FBX, textures, `joints.json`, `SetupRigged.lua`), `<film>.blood`, `finish.py`, `sheet.jpg`, `bend_check.jpg`, `mip_check.jpg`, `notes.md`, and `qa/` (`cameras.json`, `qa_render.py`, `qa_analyze.py`, `round_00`..`round_FINAL`).
+**Deliver per character in `<work_root>/<character>/`**:
+`export/` (FBX or GLB, textures, `joints.json`), `<film>.blood`, `finish.py`, `sheet.jpg`, `bend_check.jpg`, `mip_check.jpg`, `notes.md`, and `qa/` (`cameras.json`, `qa_render.py`, `qa_analyze.py`, `round_00`..`round_FINAL`).
 
 **Batch orchestration**: Share one `_ws/` + `_cache/`, track progress in `STATUS.md`, run **one character subagent at a time** (e.g., Gemini Neon Medium), pause for user OK after the first hero character, then run the rest sequentially and produce a final overview sheet.
