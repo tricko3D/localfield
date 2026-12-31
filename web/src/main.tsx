@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { lazy, StrictMode, Suspense, useEffect, useRef } from "react";
+import { lazy, StrictMode, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Link, Redirect, Route, Switch, useLocation, useSearch } from "wouter";
-import { ApiError, useSession, useSignOut, type Session } from "./api.ts";
+import { ApiError, GUEST, useSession, useSignOut, type Session } from "./api.ts";
 import { Allow } from "./pages/Allow.tsx";
 import { Apps } from "./pages/Apps.tsx";
 import { Characters } from "./pages/Characters.tsx";
@@ -61,17 +61,25 @@ function Inside({ session }: { session: Session }) {
   return <Studio session={session} />;
 }
 
+const PUBLIC = ["/", "/about", "/skills"];
+const AT_THE_PC = location.hostname === "localhost";
+
 function App() {
   const [path] = useLocation();
-  const { data: session, error, isPending } = useSession();
+  const { data, error, isPending } = useSession();
+  const [waited, setWaited] = useState(false);
+  useEffect(() => { const timer = setTimeout(() => setWaited(true), 1000); return () => clearTimeout(timer); }, []);
+  // The public pages don't need the studio. Skills waits a moment, because members see it inside the studio.
+  const open = !AT_THE_PC && PUBLIC.includes(path) && (path !== "/skills" || waited || !isPending);
+  const session = data ?? (open ? GUEST : undefined);
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     scrollTo(0, 0);
     document.getElementById("main")?.focus({ preventScroll: true }); // so a screen reader starts at the new page
   }, [path]);
-  if (isPending) return <p className="grid min-h-dvh place-items-center text-dim" role="status">Opening LocalField</p>;
-  if (!session) return <OneThing><h1 className="text-xl">{error instanceof ApiError && error.code !== "OFFLINE" ? "LocalField can't open" : "LocalField isn't answering"}</h1><p className="mt-2 mb-4 text-dim">{error?.message}</p><Button tone="main" onClick={() => location.reload()}>Try again</Button></OneThing>;
+  if (!session && isPending) return <p className="grid min-h-dvh place-items-center text-dim" role="status">Opening LocalField</p>;
+  if (!session) return <OneThing><h1 className="text-xl">{error instanceof ApiError && error.code !== "OFFLINE" ? "LocalField can't open" : "The studio isn't answering"}</h1><p className="mt-2 mb-4 text-dim">{error?.message}</p><div className="flex flex-wrap gap-3"><Button tone="main" onClick={() => location.reload()}>Try again</Button>{!AT_THE_PC && <Link href="/" className={button()}>Home page</Link>}</div></OneThing>;
   return (
     <Switch>
       <Route path="/">{session.onPc ? <Redirect to="/studio" replace /> : <Landing session={session} />}</Route>

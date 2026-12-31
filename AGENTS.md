@@ -131,13 +131,23 @@ To use it from Claude on the web or phone, they press **Add to Claude** on the s
 
 Tell them the address only works while this PC is on, awake and running LocalField.
 
+**Keep the home page and skills online (optional).** A small free Cloudflare Worker can answer those two by itself, so they work while the PC is off. The studio, sign-in, dashboard and MCP still need the PC.
+
+1. They sign in to Cloudflare: `npx --yes wrangler@4.177.0 login` opens their browser, and they press Allow.
+2. Run `npm run publish-site`. It builds the website and publishes it at their address. The tunnel stays as it is.
+3. In the Cloudflare dashboard, open the Worker `localfield`, then its route, and set the request limit to **fail open**. The free plan covers 100,000 requests a day, and past that visitors then go straight to the PC.
+
+**Check:** stop LocalField, then open `https://<address>/`, `/skills` and `/studio`. The first two work and the third says the studio isn't answering. Start LocalField again.
+
+Run `npm run publish-site` again after every change to the website or a skill. To undo it, delete the Worker in the Cloudflare dashboard.
+
 ## 8. Invite someone
 
 In **Dashboard, People, Invite someone**, they make a link and send it. The friend opens it, signs in with GitHub, and is in. Each link works once, for a week.
 
 To approve every job of one person, tick **Ask me** under their name on the same page. Their jobs then wait in **Queue**.
 
-Finish by telling them: where the dashboard is, that they can block anyone or close the studio there at any time, and how to update (`git pull`, `npm install`, `npm run build:web`, then restart LocalField).
+Finish by telling them: where the dashboard is, that they can block anyone or close the studio there at any time, and how to update (`git pull`, `npm install`, `npm run build:web`, then restart LocalField, and `npm run publish-site` if they use it).
 
 ## If something goes wrong
 
@@ -147,7 +157,7 @@ Finish by telling them: where the dashboard is, that they can block anyone or cl
 | Jobs stay in line | ComfyUI isn't running, or the studio's rule or the person's **Ask me** setting wants each job approved. See Health and Queue in the dashboard |
 | Out of memory | Close other programs that use the graphics card. Use draft quality |
 | GitHub says the redirect doesn't match | The callback in the GitHub app must be exactly `https://<address>/api/auth/callback/github` |
-| The public address shows a Cloudflare error | LocalField or `cloudflared` isn't running on the PC |
+| The public address shows a Cloudflare error, or says the studio is offline | LocalField or `cloudflared` isn't running on the PC |
 | Forgotten password | `npm run admin -- password forget`, then choose a new one on the PC |
 
 # Part 2: work on the code
@@ -160,6 +170,7 @@ Finish by telling them: where the dashboard is, that they can block anyone or cl
 | `skills/` | Guides served at `/skills` and over MCP. The `metadata` in each SKILL.md is what the website shows |
 | `src/launcher.ts`, `launchers.json` | Starting and stopping programs outside ComfyUI |
 | `src/login.ts` | Sign-in, invites and app connections, on Better Auth |
+| `edge/worker.ts`, `src/publish-site.ts` | The copy of the home page and skills on Cloudflare, and the command that publishes it |
 | `src/app.ts`, `src/web.ts`, `src/admin.ts` | Routes for everyone, the studio and the dashboard |
 | `src/mcp/http.ts` | The MCP tools |
 | `web/src/style.css` | The theme. Every color is a token here |

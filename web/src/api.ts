@@ -16,6 +16,8 @@ export interface Session {
   tools: Record<string, boolean>;
   mcpUrl: string;
 }
+/** A visitor on the public pages, until the studio says who they are. It may be offline. */
+export const GUEST: Session = { state: "signed-out", onPc: false, needsPassword: false, owner: false, login: "", name: "", blocked: false, askFirst: false, gate: "open", queue: 0, tools: {}, mcpUrl: `${location.origin}/mcp` };
 export interface Output { filename: string; mime: string; bytes: number }
 export interface Job {
   id: string;

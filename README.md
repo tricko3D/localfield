@@ -53,6 +53,7 @@ LocalField downloads none of them until you ask. Clips are up to 5 seconds and h
 | `npm run models -- image video --to PATH_TO_COMFYUI` | Gets the models for the tools you name |
 | `npm run models -- match` | Switches tools on or off to match your models |
 | `npm run admin` | Lists the other commands, such as resetting the password |
+| `npm run publish-site` | Keeps the home page and skills online while your PC is off, on a free Cloudflare Worker |
 | `npm test` | Runs the tests |
 
 Scripts on your PC can use the HTTP API at `/openapi.json` with a key from `npm run admin -- key issue`. Discord approvals are optional, see `.env.example`.

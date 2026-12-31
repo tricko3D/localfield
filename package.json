@@ -10,6 +10,7 @@
   "scripts": {
     "setup": "node --disable-warning=ExperimentalWarning --import tsx src/setup.ts",
     "build:web": "npm --prefix web install --no-audit --no-fund && npm --prefix web run build",
+    "publish-site": "npm run build:web && node --disable-warning=ExperimentalWarning --import tsx src/publish-site.ts",
     "start": "node --disable-warning=ExperimentalWarning --import tsx src/index.ts",
     "dev": "node --disable-warning=ExperimentalWarning --import tsx --watch src/index.ts",
     "admin": "node --disable-warning=ExperimentalWarning --import tsx src/cli.ts",

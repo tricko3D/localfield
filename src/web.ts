@@ -8,6 +8,7 @@ import { doorOf, requireSameOrigin } from "./http.ts";
 import type { Login, Person } from "./login.ts";
 import { fileResponse } from "./media.ts";
 import { isRemote } from "./openrouter.ts";
+import { PAGE_HEADERS } from "./page-headers.ts";
 import { REPO_URL } from "./presets.ts";
 import { evaluateMode } from "./schedule.ts";
 import { listSkills } from "./skills.ts";
@@ -16,13 +17,6 @@ import type { Caller } from "./user-api.ts";
 
 const DIST = fileURLToPath(new URL("../web/dist/", import.meta.url));
 const TYPES: Record<string, string> = { ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".mp4": "video/mp4", ".woff2": "font/woff2" };
-const PAGE_HEADERS = {
-  "cache-control": "no-cache",
-  "x-frame-options": "DENY",
-  "referrer-policy": "no-referrer",
-  "x-content-type-options": "nosniff",
-  "content-security-policy": "default-src 'self'; connect-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
-};
 
 export function page(origin: string): Response {
   const file = join(DIST, "index.html");
